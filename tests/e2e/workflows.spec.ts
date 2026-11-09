@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 test("authenticated property, unit, reservation, and connection workflow", async ({
   page,
 }) => {
+  test.setTimeout(120000);
   test.skip(
     !process.env.E2E_EMAIL || !process.env.E2E_PASSWORD,
     "Requires a dedicated authenticated Supabase test account",
@@ -37,9 +38,11 @@ test("authenticated property, unit, reservation, and connection workflow", async
     .getByRole("button", { name: "New reservation", exact: true })
     .click();
   await dialog
-    .getByLabel("Property", { exact: true })
+    .getByRole("combobox", { name: "Property", exact: true })
     .selectOption({ label: property });
-  await dialog.getByLabel("Physical unit").selectOption({ label: unit });
+  await dialog
+    .getByRole("combobox", { name: "Physical unit", exact: true })
+    .selectOption({ label: unit });
   await dialog.getByLabel("Guest name").fill("Synthetic Guest");
   await dialog.getByLabel("Check-in", { exact: true }).fill("2027-06-10");
   await dialog.getByLabel("Check-out", { exact: true }).fill("2027-06-13");
@@ -56,16 +59,16 @@ test("authenticated property, unit, reservation, and connection workflow", async
   await expect(
     page.getByRole("button", { name: "Synthetic Guest", exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Channel connections", exact: true })
-    .click();
+  await page.getByRole("link", { name: /^Channel connections/ }).click();
   await page
     .getByRole("button", { name: "Connect a calendar", exact: true })
     .click();
   await dialog
-    .getByLabel("Property", { exact: true })
+    .getByRole("combobox", { name: "Property", exact: true })
     .selectOption({ label: property });
-  await dialog.getByLabel("Physical unit").selectOption({ label: unit });
+  await dialog
+    .getByRole("combobox", { name: "Physical unit", exact: true })
+    .selectOption({ label: unit });
   await dialog.getByLabel("Listing reference").fill(`fixture-${suffix}`);
   await dialog
     .getByLabel("Calendar export URL")
@@ -83,5 +86,16 @@ test("authenticated property, unit, reservation, and connection workflow", async
     await expect(card.getByText("success", { exact: true })).toBeVisible({
       timeout: 30000,
     });
+    await expect(card.getByRole("status")).toContainText(
+      "Calendar synchronized.",
+    );
+    await card.getByRole("button", { name: "Sync now" }).click();
+    await expect(card.getByRole("button", { name: "Working…" })).toBeVisible();
+    await expect(card.getByRole("button", { name: "Sync now" })).toBeEnabled({
+      timeout: 30000,
+    });
+    await expect(card.getByRole("status")).toContainText(
+      "Calendar synchronized.",
+    );
   }
 });

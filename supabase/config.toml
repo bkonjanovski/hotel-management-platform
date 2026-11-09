@@ -8,6 +8,8 @@ port = 54322
 major_version = 17
 [auth]
 enabled = true
-site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+site_url = "https://hotel-management-platform-demo.vercel.app"
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "https://hotel-management-platform-demo.vercel.app/auth/callback"]
 enable_signup = true
+[auth.email]
+enable_confirmations = true

@@ -1,0 +1,10 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Staydesk//Synthetic development fixture//EN
+BEGIN:VEVENT
+UID:staydesk-demo-only-1
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270623
+SUMMARY:Synthetic unavailable dates
+END:VEVENT
+END:VCALENDAR

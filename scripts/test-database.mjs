@@ -1,5 +1,5 @@
 import { Client } from "pg";
-import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { resolve, dirname, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
@@ -91,9 +91,31 @@ try {
     grant usage on schema public,auth to anon,authenticated,service_role;
     alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
     alter default privileges in schema public grant all on sequences to anon,authenticated,service_role;`);
-  await db.query(
-    await readFile("supabase/migrations/202611090001_initial.sql", "utf8"),
+  for (const migration of (await readdir("supabase/migrations"))
+    .filter((file) => file.endsWith(".sql"))
+    .sort()) {
+    await db.query(
+      await readFile(resolve("supabase/migrations", migration), "utf8"),
+    );
+  }
+  await check(
+    "trigger functions are not executable as public RPCs",
+    async () => {
+      const result = await db.query(
+        "select has_function_privilege('anon','public.handle_new_user()','execute') as anonymous, has_function_privilege('authenticated','public.handle_new_user()','execute') as authenticated",
+      );
+      assert.deepEqual(result.rows[0], {
+        anonymous: false,
+        authenticated: false,
+      });
+    },
   );
+  await check("all application functions have fixed search paths", async () => {
+    const result = await db.query(
+      "select count(*)::int as missing from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('owns_property','touch_updated_at','handle_new_user','guard_inventory','begin_sync','finish_sync','rotate_feed') and not exists(select 1 from unnest(p.proconfig) setting where setting like 'search_path=%')",
+    );
+    assert.equal(result.rows[0].missing, 0);
+  });
   await db.query(
     "insert into auth.users(id,email) values($1,'tenant-a@example.test'),($2,'tenant-b@example.test')",
     [a, b],

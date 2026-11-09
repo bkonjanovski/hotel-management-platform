@@ -2,7 +2,7 @@
 
 A reservation workspace for independent accommodation operators. Built with Next.js App Router, React, TypeScript, Tailwind, shadcn-style UI primitives, Supabase Auth/PostgreSQL/RLS, Zod, and Lucide.
 
-**Status:** implemented and locally verified; cloud provisioning, authenticated browser workflows, and real-listing imports require account access. No live listing has been changed. See [delivery status](docs/status.md).
+**Development demo:** https://hotel-management-platform-demo.vercel.app — configured with Supabase and verified with synthetic accounts, authenticated browser workflows, and repeated synthetic calendar imports. Use synthetic data only; commercial hosting and real-listing verification remain pending. See [delivery status](docs/status.md).
 
 ## Features
 
@@ -34,9 +34,9 @@ Open http://localhost:3000. Without Supabase configuration the app displays an e
 ## Supabase setup
 
 1. Inspect your existing projects. Use a dedicated empty project. **Creating a project requires your approval.**
-2. Apply `supabase/migrations/202611090001_initial.sql` in the SQL editor or use the Supabase CLI migration workflow below. Do not apply it blindly to an existing production schema.
-3. In Project Settings → API, copy the project URL and publishable key to `.env.local`. These two values are intentionally public; RLS enforces access.
-4. For availability exports, set the **server-only** `SUPABASE_SERVICE_ROLE_KEY` from the API settings. Never use a `NEXT_PUBLIC_` prefix for it.
+2. For a new project, apply all files in `supabase/migrations` in filename order, or use the CLI workflow below. The configured demo already has both migrations recorded: do not rerun its initial SQL. Do not apply migrations blindly to an existing production schema.
+3. In the Connect dialog or Settings → API Keys, copy the project URL and publishable key to `.env.local`. These two values are intentionally public; RLS enforces access.
+4. For availability exports, set the **server-only** `SUPABASE_SERVICE_ROLE_KEY` to a current server secret (`sb_secret_...`) from API Keys. The existing variable name is retained; legacy service-role keys also work. Never use a `NEXT_PUBLIC_` prefix for it.
 5. In Authentication → URL Configuration, set the site URL and add `http://localhost:3000/auth/callback` and the exact deployment callback URL. Keep email confirmation enabled. For a real pilot, verify email delivery with an approved SMTP provider; built-in mail has restrictive limits.
 6. Restart Next.js, sign up, confirm the email, and log in. The auth trigger creates the profile automatically.
 
@@ -79,6 +79,8 @@ npm start
 The database runner creates its **own temporary PostgreSQL cluster** on loopback port 15439, creates minimal Supabase-compatible auth roles/functions, applies the real migration, and tests RLS and concurrency. It never accepts a live database URL. Windows sandbox environments may require permission to launch PostgreSQL. It tests database behavior, not hosted GoTrue/PostgREST configuration. The embedded binary wrapper has a prerelease package version; it is development-only and PostgreSQL itself is a released server build.
 
 Authenticated Playwright workflow tests skip unless E2E credentials are supplied. They create clearly named synthetic records in the selected test project. A successful public HTTPS fixture is required to test manual import through the UI; no fake successful channel responses are used. Do not use a real guest account or production guest data for these tests.
+
+For the approved development deployment, `scripts/verify-hosted.mjs` provisions two synthetic accounts, checks the real public API/RLS/feed endpoints, runs authenticated browser tests, and removes only those accounts and their records. It requires explicit process variables `HOSTED_TESTS_ALLOW_WRITES=synthetic` and `E2E_BASE_URL=https://hotel-management-platform-demo.vercel.app`. It reads existing app keys from the ignored environment file and does not send emails. Do not run it against a commercial guest-data environment. Playwright uses `E2E_BASE_URL` when set; otherwise it starts a local server.
 
 ## Deployment
 

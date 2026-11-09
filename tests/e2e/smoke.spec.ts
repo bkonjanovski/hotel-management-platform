@@ -1,4 +1,11 @@
 import { test, expect } from "@playwright/test";
+test("configured workspace redirects signed-out visitors to login", async ({
+  page,
+}) => {
+  test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL, "Requires configured auth");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+});
 test("health endpoint is available", async ({ request }) => {
   expect((await request.get("/api/health")).ok()).toBeTruthy();
 });

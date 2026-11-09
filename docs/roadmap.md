@@ -6,10 +6,10 @@ Next.js application, Supabase schema/migration/RLS, auth flow, property/unit man
 
 ## Required before accepting the real pilot
 
-1. Connect Supabase/Vercel accounts and inspect existing resources. Obtain approval if a new Supabase project is needed.
+1. Development account setup, hosted schema/RLS verification, GitHub integration and synthetic browser/import tests are complete. Keep the demo synthetic-only.
 2. Resolve Vercel commercial-plan eligibility without enabling billing automatically.
-3. Apply migration and configure exact auth redirects, email delivery and environment secrets.
-4. Run authenticated browser workflows, hosted RLS checks, preview verification and production smoke tests.
+3. Migrations, auth redirects and demo environment secrets are configured. Verify owner email confirmation and establish approved SMTP for broader signup.
+4. Recheck hosted workflows and operations in the eligible commercial environment before using real guest data.
 5. Owner creates actual property/units and maps both listings in the app. Import private feeds read-only and review dates, UID behavior, removal counts and mirrored conflicts together.
 
 ## After the pilot

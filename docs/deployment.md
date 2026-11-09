@@ -4,9 +4,10 @@
 
 - Repository: https://github.com/bkonjanovski/hotel-management-platform
 - Git Credential Manager account verified through GitHub's authenticated user API.
-- No pre-existing Node/npm/Supabase/Vercel CLI on PATH. A portable Node LTS runtime was downloaded into ignored `.tools` for implementation.
-- No Supabase/Vercel login files or management-token environment variables were found in the inspected standard locations. Account creation using GitHub does not automatically authenticate a local CLI.
-- Supabase and Vercel account connections were offered but have not been confirmed. No cloud projects were provisioned, linked or modified.
+- A portable Node LTS runtime is available in ignored `.tools`; add its directory to the terminal PATH if Node/npm are not installed system-wide.
+- Supabase and Vercel CLI sessions are authenticated. Supabase project `ywnnquwaalipxobjvtpa` was created by the owner and its initial SQL was applied manually, then verified and recorded in migration history. The second additive security migration is applied too.
+- Development demo: https://hotel-management-platform-demo.vercel.app on `ohd-ev/hotel-management-platform-demo`, Node 24. GitHub repository access is connected. No paid services are enabled.
+- The owner authorized synthetic development/demo use only. Real guest data and live listing connections are outside this deployment's approved scope.
 
 ## Secure account access
 
@@ -51,4 +52,4 @@ Supabase's [current pricing page](https://supabase.com/pricing) describes free q
 
 ## Not yet verified
 
-Cloud auth configuration, hosted PostgREST/RLS behavior, real email confirmation, Vercel runtime connectivity, actual Airbnb/Booking.com feed behavior, and end-to-end authenticated flows require connected resources. A local passing build does not verify these items.
+Hosted PostgREST/RLS, normal login, Vercel runtime connectivity, authenticated browser flows, availability feeds, and repeated imports of the public synthetic fixture have passed. Real email confirmation delivery, actual Airbnb/Booking.com feeds and commercial hosting eligibility remain unverified. See [current delivery status](status.md).

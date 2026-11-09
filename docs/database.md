@@ -24,6 +24,8 @@ Dates are PostgreSQL DATE values. A stay is `[check_in,check_out)`. Overlap is `
 
 The test runner exercises concurrent connections, direct/manual overlap, and external conflict preservation. Applications must retain the default READ COMMITTED isolation for these writes. If introducing long-running REPEATABLE READ transactions, redesign locking/inventory enforcement before doing so.
 
+The second migration fixes every application's function search path to `public, pg_temp` and removes public execution grants on trigger functions. Owner-checked SECURITY DEFINER RPCs remain intentionally callable by authenticated users; Supabase's advisor flags these for review even though their ownership checks are required by the application. Anonymous execution of the sync/feed helpers is denied.
+
 ## Synchronization
 
 The `(connection,external_uid)` key is unique. Each source connection gets its own reservation UID namespace. Events link to reservations and store normalized hashes, date ranges, last-seen times and removed status. Raw calendar descriptions and guest details are deliberately not retained. Source identity, dates, hash and linkage provide traceability with minimal private data.

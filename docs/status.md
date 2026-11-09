@@ -1,44 +1,48 @@
 # Delivery status — 2026-11-09
 
-## Implemented locally
+## Development deployment
 
-The repository contains a complete application implementation for the scoped pilot: authentication flow, protected workspace, property/unit management, direct reservations, transactional date protection, manual availability blocks, dashboard, calendar, reservation filters/details, channel configuration, read-only iCalendar import adapters, synchronization history/leases, conflict alerts, and private availability feeds. It includes a Supabase migration, security policies, tests, CI, and operating documentation.
+- Demo: https://hotel-management-platform-demo.vercel.app
+- GitHub: https://github.com/bkonjanovski/hotel-management-platform
+- Supabase: `ywnnquwaalipxobjvtpa`, `hotel-management-platform`, eu-west-1, PostgreSQL 17.
+- Vercel: `ohd-ev/hotel-management-platform-demo`, Hobby, Next.js, Node 24.
 
-No production URL or Supabase project reference exists yet. The application shows setup instructions until configured. This is **not a claim that the production acceptance criteria are complete**.
+The owner authorized **development/demo use with synthetic data only**. This is not the commercial real-property pilot. No paid services were enabled and no live Airbnb/Booking.com listing was accessed or changed. Vercel labels the stable deployment “production”; that platform label does not change the development-only scope.
+
+## Setup completed
+
+- Verified the manually applied initial schema: nine RLS-protected tables, 13 policies, seven core functions, protected credential columns and a security-invoker conflict view.
+- Applied the additive trigger security migration: fixed function search paths and removed unnecessary RPC execution grants on trigger functions.
+- Recorded both applied migrations in Supabase history without rerunning the initial schema.
+- Configured ignored `.env.local` and Vercel application variables. The server secret was passed through stdin and stored as a Vercel Secret; no keys were logged or committed.
+- Configured the Supabase site URL and exact localhost/demo confirmation callbacks, preserving other remote auth settings and keeping confirmation enabled.
+- Linked Vercel to GitHub after the owner granted repository access to its GitHub app.
 
 ## Executed verification
 
-| Check                             | Result                                                                                               |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| TypeScript strict checks          | Passed                                                                                               |
-| ESLint                            | Passed                                                                                               |
-| Vitest                            | 49 passed                                                                                            |
-| Real PostgreSQL integration suite | 25 passed; isolated PostgreSQL 18.6 with Supabase-compatible auth/RLS roles; clean shutdown verified |
-| Playwright Chromium               | 5 passed; 1 authenticated workflow skipped because no test credentials are configured                |
-| Next.js production build          | Passed                                                                                               |
-| npm dependency audit              | Zero reported vulnerabilities after targeted minimatch override                                      |
-| Live DNS-pinned HTTPS fetch       | Passed against the official Node.js release index; no calendar/guest data imported                   |
-| GitHub credential                 | Verified account `bkonjanovski`; remote initially empty                                              |
+| Check                                    | Result                                                                                                                                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript / ESLint                      | Passed                                                                                                                                                                                          |
+| Vitest                                   | 49 passed                                                                                                                                                                                       |
+| Isolated PostgreSQL suite                | 27 passed, including hardening regression checks                                                                                                                                                |
+| Hosted Supabase public API               | Seven checks passed: login/profile trigger, overlap and adjacency, concurrency, tenant read/write isolation, anonymous isolation, credential/RPC protection, and private feed lifecycle/privacy |
+| Hosted Playwright Chromium               | Six passed, including the authenticated workflow and signed-out redirect; the unconfigured-workspace test was correctly skipped on the configured deployment                                    |
+| Actual server-side calendar fetch/import | Public synthetic HTTPS fixture imported through the UI twice successfully                                                                                                                       |
+| Deployed health/login/fixture endpoints  | HTTP 200                                                                                                                                                                                        |
+| Hosted private availability feed         | HTTP 200 with generic unavailable events; previous/revoked tokens returned 404                                                                                                                  |
+| Synthetic cleanup                        | Confirmed zero users, properties, reservations and sync runs remaining after verification                                                                                                       |
 
-GitHub CI passed on Linux for initial application revision 8d57d23, including database tests, browser smoke tests, and the production build.
+The browser workflow created accounts through the administrative synthetic-test setup, signed in normally, created a property/unit/direct reservation, checked calendar/table display, configured a channel and synchronized it twice. It did not send confirmation emails or test a real booking-platform feed. Browser tracing is disabled when test credentials are supplied so passwords do not enter trace artifacts.
 
-The database checks cover direct date validation, adjacency, pending/cancelled behavior, manual blocks, concurrent booking attempts, tenant isolation, credential-column protection, sync concurrency/fencing, external conflict preservation, idempotency, changed/removed/returning events, failed/partial import safety, and feed token lifecycle. The browser checks cover health, login/signup mode, setup state, invalid feed rejection, and a narrow-screen layout.
+An initial browser attempt exposed an overly strict test selector for a labeled select, not a failed database operation. The locator and full-workflow timeout were corrected; the rerun passed and both runs cleaned up their synthetic records.
 
-The final disposable test runner uses PostgreSQL's own lifecycle utilities. An earlier Windows wrapper left an I/O worker behind during shutdown; that owned test process was removed, and the corrected suite passed with exit code zero. No production database was accessed.
+## Remaining before real-property use
 
-## Incomplete / blocked externally
+1. Resolve commercial hosting eligibility. Vercel Hobby is personal/non-commercial; no paid plan is authorized.
+2. Create the owner's app account and confirm the email. Built-in Supabase mail is restricted; configure approved custom SMTP before broader signup. Real email delivery remains unverified.
+3. Establish backup/restore, data retention/account deletion and operational monitoring appropriate to guest data.
+4. In an eligible pilot environment, create actual physical inventory, map listings, and import private Airbnb/Booking.com export URLs read-only. Listing-specific Booking.com export availability remains unverified.
 
-- **Supabase:** no authenticated account connection or local CLI session was available. Existing projects/organizations have not been inspected. No project was created and no hosted migration, auth configuration, database connectivity check, or hosted tenant-isolation test has run. A new project requires explicit approval after inspection.
-- **Vercel:** no authenticated account connection or local CLI session was available. No cloud project, preview or production deployment was created. Commercial hosting eligibility also needs resolution: Hobby is personal/non-commercial only, and paid resources are not approved.
-- **Authenticated browser QA:** the implemented property/unit/reservation/calendar/connection workflow needs a dedicated synthetic Supabase test account. Real signup confirmation and email delivery remain unverified.
-- **Airbnb/Booking.com pilot:** no actual property inventory, listing mappings or private export URLs were supplied through the app. Neither real listing has been accessed or modified. Booking.com export availability for this specific listing remains unverified. Official Connectivity API onboarding is not implemented.
-- **Scheduled synchronization:** deliberately not enabled. Vercel's free daily polling is inadequate for prompt reservation monitoring. Manual sync is implemented; nothing is described as real-time.
-- **Production smoke testing:** cannot run before deployment and auth/database configuration.
+## Limits
 
-## Inputs needed to continue
-
-Connect Supabase and Vercel here, or complete the CLI logins in [deployment.md](deployment.md). Then select an existing suitable project, or approve one concrete new free Supabase project if none exists. Resolve an eligible hosting plan without enabling charges automatically. After deployment, create actual physical units and paste private listing export URLs directly into the app's connection form; booking platform passwords are never needed.
-
-## Pilot limits
-
-Workspace reads currently use the configured Supabase API row limit, and sync history is the latest 50 runs. Add range-based queries/pagination before growing beyond a small pilot. Recurrence is rejected safely. Calendar data may contain only blocks and mirrored events may conservatively appear as conflicts. Syntactically complete but incorrectly truncated source feeds cannot be distinguished from genuine event removals. Public commercial signup additionally needs email delivery, retention/account deletion, backups, and operational review.
+Sync remains manual and is not real-time. The public `/demo-calendar.ics` is explicitly synthetic and is not evidence of a real Airbnb or Booking.com connection. Workspace reads currently use Supabase's API row limit; history shows the latest 50 runs. Add pagination before scaling. Recurrence fails safely, mirrored feeds may conservatively appear as conflicts, and syntactically complete but incorrectly truncated source feeds cannot always be detected.

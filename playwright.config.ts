@@ -12,9 +12,25 @@ export default defineConfig({
   webServer: external
     ? undefined
     : {
-        command: "npm run dev -- --hostname 127.0.0.1",
+        command:
+          process.env.PLAYWRIGHT_PRODUCTION === "true"
+            ? "npm run start -- --hostname 127.0.0.1"
+            : "npm run dev -- --hostname 127.0.0.1",
         url: "http://127.0.0.1:3000/api/health",
         reuseExistingServer: !process.env.CI,
       },
-  projects: [{ name: "chromium", use: { browserName: "chromium" } }],
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" } },
+    {
+      name: "mobile-webkit",
+      testMatch: ["**/mobile.spec.ts", "**/language.spec.ts", "**/pwa.spec.ts"],
+      use: {
+        browserName: "webkit",
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 3,
+      },
+    },
+  ],
 });

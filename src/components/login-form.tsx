@@ -3,8 +3,10 @@ import { useActionState, useState } from "react";
 import { authenticate } from "@/app/actions";
 import { Button } from "./ui/button";
 import { useI18n } from "./i18n-provider";
+import { usePwa } from "./pwa-provider";
 export function LoginForm({ configured }: { configured: boolean }) {
   const { t } = useI18n();
+  const { online } = usePwa();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [state, action, pending] = useActionState(authenticate, {
     ok: false,
@@ -62,7 +64,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
             {t(state.message)}
           </p>
         )}
-        <Button disabled={pending || !configured} type="submit">
+        <Button disabled={pending || !configured || !online} type="submit">
           {pending
             ? t("Please wait…")
             : mode === "login"

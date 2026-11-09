@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { InstallButton, usePwa } from "./pwa-provider";
+import { MobileNavigation } from "./mobile-navigation";
 import { useI18n, LanguageSwitcher } from "./i18n-provider";
 import { CurrencySelect } from "./currency-select";
 import { statusLabels } from "@/lib/i18n/messages";
@@ -98,6 +100,7 @@ function ActionForm({
   confirmation?: string;
 }) {
   const { t } = useI18n();
+  const { online } = usePwa();
 
   const [result, setResult] = useState<ActionResult>();
   const [pending, start] = useTransition();
@@ -123,6 +126,13 @@ function ActionForm({
       }
     >
       {children}
+      {!online && (
+        <p className="form-error" role="status">
+          {t(
+            "You're offline. Connect to view current availability. Changes cannot be saved offline.",
+          )}
+        </p>
+      )}
       {result?.message && (
         <div className={result.ok ? "success" : "form-error"} role="status">
           {t(result.message)}
@@ -145,7 +155,7 @@ function ActionForm({
           </small>
         </label>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || !online}>
         {pending ? t("Working…") : t(submit)}
       </Button>
     </form>
@@ -263,60 +273,95 @@ export function WorkspaceApp({
 
   function reservationRows(items: Reservation[]) {
     return (
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("Guest / calendar event")}</th>
-              <th>{t("Unit")}</th>
-              <th>{t("Check-in")}</th>
-              <th>{t("Check-out")}</th>
-              <th>{t("Source")}</th>
-              <th>{t("Status")}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((r) => (
-              <tr key={r.id}>
-                <td>
-                  <button
-                    className="text-button strong"
-                    onClick={() => open({ kind: "reservation", value: r })}
-                  >
-                    {r.guest_name || t("External calendar block")}
-                  </button>
-                  <span className="table-sub">
-                    {propertyName(r.property_id)}
-                  </span>
-                </td>
-                <td>{unitName(r.unit_id)}</td>
-                <td>{dateLabel(r.check_in)}</td>
-                <td>{dateLabel(r.check_out)}</td>
-                <td>
-                  <span className={`source ${r.source}`}>
-                    {sourceName(r.source)}
-                  </span>
-                </td>
-                <td>
-                  <span className={`status ${r.status}`}>
-                    {t(statusLabels[r.status] || r.status)}
-                  </span>
-                </td>
-                <td>
-                  <button
-                    className="icon-button"
-                    aria-label={t("View reservation")}
-                    onClick={() => open({ kind: "reservation", value: r })}
-                  >
-                    <ArrowUpRight size={16} />
-                  </button>
-                </td>
+      <>
+        <div className="table-scroll reservation-table">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("Guest / calendar event")}</th>
+                <th>{t("Unit")}</th>
+                <th>{t("Check-in")}</th>
+                <th>{t("Check-out")}</th>
+                <th>{t("Source")}</th>
+                <th>{t("Status")}</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {items.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <button
+                      className="text-button strong"
+                      onClick={() => open({ kind: "reservation", value: r })}
+                    >
+                      {r.guest_name || t("External calendar block")}
+                    </button>
+                    <span className="table-sub">
+                      {propertyName(r.property_id)}
+                    </span>
+                  </td>
+                  <td>{unitName(r.unit_id)}</td>
+                  <td>{dateLabel(r.check_in)}</td>
+                  <td>{dateLabel(r.check_out)}</td>
+                  <td>
+                    <span className={`source ${r.source}`}>
+                      {sourceName(r.source)}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`status ${r.status}`}>
+                      {t(statusLabels[r.status] || r.status)}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      className="icon-button"
+                      aria-label={t("View reservation")}
+                      onClick={() => open({ kind: "reservation", value: r })}
+                    >
+                      <ArrowUpRight size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="reservation-cards">
+          {items.map((r) => (
+            <button
+              key={r.id}
+              className="reservation-card"
+              aria-label={`${t("View reservation")}: ${r.guest_name || t("External calendar block")}`}
+              onClick={() => open({ kind: "reservation", value: r })}
+            >
+              <span className="reservation-card-heading">
+                <strong>{r.guest_name || t("External calendar block")}</strong>
+                <span className={`source ${r.source}`}>
+                  {sourceName(r.source)}
+                </span>
+              </span>
+              <span className="reservation-card-unit">
+                {unitName(r.unit_id)} · {propertyName(r.property_id)}
+              </span>
+              <span className="reservation-card-dates">
+                <span>
+                  <small>{t("Check-in")}</small>
+                  {dateLabel(r.check_in)}
+                </span>
+                <span>
+                  <small>{t("Check-out")}</small>
+                  {dateLabel(r.check_out)}
+                </span>
+              </span>
+              <span className={`status ${r.status}`}>
+                {t(statusLabels[r.status] || r.status)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </>
     );
   }
 
@@ -402,11 +447,16 @@ export function WorkspaceApp({
           </div>
         </div>
         <div className="calendar-scroll">
-          <div className="calendar-grid" style={{ minWidth: days * 80 + 180 }}>
+          <div
+            className="calendar-grid"
+            style={{
+              minWidth: `calc(var(--unit-column, 180px) + ${days * 80}px)`,
+            }}
+          >
             <div
               className="calendar-row calendar-head"
               style={{
-                gridTemplateColumns: `180px repeat(${days},minmax(80px,1fr))`,
+                gridTemplateColumns: `var(--unit-column, 180px) repeat(${days},minmax(80px,1fr))`,
               }}
             >
               <div className="unit-cell">{t("UNITS / DATES")}</div>
@@ -686,7 +736,11 @@ export function WorkspaceApp({
       </aside>
       <div className="main-shell">
         <header className="topbar">
-          <span>
+          <Link className="mobile-wordmark" href="/" aria-label="Staydesk">
+            <span className="brand-mark">S</span>
+            <span className="mobile-brand-name">staydesk.</span>
+          </Link>
+          <span className="breadcrumb-trail">
             {" "}
             {t("Workspace")} <span className="breadcrumb">/</span>{" "}
             <strong>
@@ -699,6 +753,7 @@ export function WorkspaceApp({
               {format(new Date(), "EEE, dd MMM yyyy", { locale: dateLocale })}
             </span>
           </div>
+          <InstallButton />
           <LanguageSwitcher />
         </header>
         <main className="main-content">
@@ -1423,18 +1478,29 @@ export function WorkspaceApp({
           </footer>
         </main>
       </div>
+      <MobileNavigation page={page} />
       <dialog
         ref={dialog}
         className="modal"
+        aria-labelledby="workspace-dialog-title"
         onCancel={() => setModal(null)}
         onClick={(e) => {
-          if (e.target === dialog.current) close();
+          const bounds = dialog.current?.getBoundingClientRect();
+          if (
+            e.target === dialog.current &&
+            bounds &&
+            (e.clientX < bounds.left ||
+              e.clientX > bounds.right ||
+              e.clientY < bounds.top ||
+              e.clientY > bounds.bottom)
+          )
+            close();
         }}
       >
         <div className="modal-heading">
           <div>
             <p className="eyebrow">{t("YOUR WORKSPACE")}</p>
-            <h2>
+            <h2 id="workspace-dialog-title">
               {modal?.kind === "property"
                 ? t("Property details")
                 : modal?.kind === "unit"

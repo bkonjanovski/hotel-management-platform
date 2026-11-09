@@ -6,6 +6,8 @@ A reservation workspace for independent accommodation operators. Built with Next
 
 ## Features
 
+- Installable PWA with Android/maskable and Apple home-screen icons, an install button with iPhone guidance, and user-controlled update reloads.
+- Touch-first phone/tablet layout: bottom navigation, reservation cards, large controls, safe-area spacing, scrollable calendar and bottom-sheet forms.
 - English / Macedonian interface switch in the top-right corner, remembered by this browser; localized calendar dates and messages.
 - EUR and MKD currency choices for properties and direct reservations. New reservations inherit the selected property's currency; amounts are never automatically converted.
 - Account signup, email confirmation callback, login/logout, protected workspace.
@@ -72,11 +74,19 @@ npm run typecheck
 npm run lint
 npm test
 npm run test:db
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:e2e
 npm run build
 npm start
 ```
+
+For service-worker verification, build first and run Playwright with `PLAYWRIGHT_PRODUCTION=true`; CI does this automatically. WebKit covers Safari-like rendering but does not replace a real-device installation check.
+
+## Install on a phone
+
+Open https://hotel-management-platform-demo.vercel.app and use the **Install app** button. Android browsers that support installation show their native prompt, or provide Install app / Add to Home screen in the browser menu. On iPhone, open the site in Safari, use Share → Add to Home Screen, and confirm Add. Installation behavior varies by browser; the app also works in a regular browser.
+
+Installed mode opens without the browser toolbar. Internet is required to view current reservations, save changes and synchronize. Offline navigation shows a bilingual reconnect screen; existing screens show an offline warning and forms cannot save. The service worker caches only the public offline page and icons, never guest records, app HTML, credentials, API responses or booking writes. No offline changes are queued. New service-worker versions wait for a user-requested reload, so an open form is not automatically refreshed. Icons can be regenerated from the tracked SVG with `node scripts/generate-icons.mjs`.
 
 The database runner creates its **own temporary PostgreSQL cluster** on loopback port 15439, creates minimal Supabase-compatible auth roles/functions, applies the real migration, and tests RLS and concurrency. It never accepts a live database URL. Windows sandbox environments may require permission to launch PostgreSQL. It tests database behavior, not hosted GoTrue/PostgREST configuration. The embedded binary wrapper has a prerelease package version; it is development-only and PostgreSQL itself is a released server build.
 

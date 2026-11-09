@@ -2,11 +2,13 @@ import { configured } from "@/lib/supabase/server";
 import { LoginForm } from "@/components/login-form";
 import { LanguageSwitcher } from "@/components/i18n-provider";
 import { getI18n } from "@/lib/i18n/server";
+import { InstallButton } from "@/components/pwa-provider";
 export default async function LoginPage() {
   const { t } = await getI18n();
   return (
     <main className="auth-layout">
       <div className="auth-language">
+        <InstallButton />
         <LanguageSwitcher />
       </div>
       <section className="auth-story">

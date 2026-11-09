@@ -19,6 +19,8 @@ Language/currency verification: 53 unit tests passed; seven browser tests passed
 
 ## Setup completed
 
+PWA/mobile update: install manifest, app icons, iPhone install guidance, a production service worker, a bilingual offline fallback and explicit update reloads are implemented. Phone/tablet navigation, reservation cards, safe areas and touch-sized forms are covered by Chromium and WebKit tests. Internet remains required for current availability and writes; private data is not cached offline. Physical-device installation still needs an owner check on their actual phone.
+
 - Verified the manually applied initial schema: nine RLS-protected tables, 13 policies, seven core functions, protected credential columns and a security-invoker conflict view.
 - Applied the additive trigger security migration: fixed function search paths and removed unnecessary RPC execution grants on trigger functions.
 - Recorded both applied migrations in Supabase history without rerunning the initial schema.

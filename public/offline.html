@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#246b55" />
+    <title>Staydesk · Offline</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f7f8fa;
+        color: #202d36;
+        font-family: system-ui, sans-serif;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      main {
+        max-width: 420px;
+        background: white;
+        border: 1px solid #e2e8e4;
+        border-radius: 22px;
+        padding: 36px;
+        line-height: 1.7;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        background: #246b55;
+        color: white;
+        border-radius: 14px;
+        width: 54px;
+        height: 54px;
+        font-size: 32px;
+        font-weight: 700;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.25;
+      }
+      p {
+        color: #65756b;
+      }
+      button {
+        font: inherit;
+        min-height: 48px;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 20px;
+        background: #246b55;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #91c8b8;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-label="Staydesk">S</div>
+      <h1 id="heading">You're offline.</h1>
+      <p id="message">
+        Connect to the internet to view current reservations and availability.
+        Changes are not saved or queued while offline.
+      </p>
+      <button id="retry" type="button">Try again</button>
+    </main>
+    <script>
+      if (
+        document.cookie
+          .split(";")
+          .some((value) => value.trim() === "staydesk-language=mk")
+      ) {
+        document.documentElement.lang = "mk";
+        document.getElementById("heading").textContent =
+          "Немате интернет-врска.";
+        document.getElementById("message").textContent =
+          "Поврзете се на интернет за да ги видите тековните резервации и достапноста. Измените не се зачувуваат ниту чекаат на испраќање без интернет.";
+        document.getElementById("retry").textContent = "Обиди се повторно";
+      }
+      document
+        .getElementById("retry")
+        .addEventListener("click", () => location.reload());
+    </script>
+  </body>
+</html>

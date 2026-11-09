@@ -21,3 +21,11 @@ Generate 32 random bytes → store SHA-256 hash via owner-authorized RPC → sho
 ## Boundaries
 
 No payments, messaging, billing, pricing engine, outbound channel synchronization, workers, queue, Redis, Docker, or additional backend. There is no scheduler enabled; manual sync is explicit. The service-role client is confined to token-protected export reads. All dashboard mutations use the user's authenticated database context.
+
+## Progressive web app
+
+The App Router manifest declares a standalone install with standard, maskable and Apple icons derived from a tracked SVG. The browser handles installation and OS permissions; iPhone gets explicit home-screen instructions. No push notifications, background synchronization or new infrastructure are introduced.
+
+The production-only service worker preloads only public icons and a guest-free offline HTML document. Application navigations are network-first with the offline document as a failure fallback. API/auth requests, writes, and cross-origin requests are never intercepted or stored. No reservations, session cookies, RSC responses or app HTML enter Cache Storage. An online/offline subscription disables save buttons and warns that availability needs a connection. Pending updates require an explicit reload; forms are not refreshed automatically. Cache cleanup is limited to this app's versioned public cache prefix.
+
+The mobile workspace uses bottom navigation and a More sheet, responsive reservation cards, safe-area padding, 44px-or-larger actions, 16px form controls and scrollable bottom-sheet forms. The unit timeline intentionally scrolls horizontally with sticky unit labels. Desktop tables remain available on wider screens.

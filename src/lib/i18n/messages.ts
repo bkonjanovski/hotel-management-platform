@@ -1,4 +1,28 @@
 export const macedonian: Record<string, string> = {
+  "Install app": "Инсталирај апликација",
+  "Install Staydesk": "Инсталирај Staydesk",
+  "Keep your workspace on your home screen and open it like an app.":
+    "Додајте го работниот простор на почетниот екран и отворајте го како апликација.",
+  "Open this website in Safari and tap Share.":
+    "Отворете ја оваа страница во Safari и допрете Сподели.",
+  "Choose Add to Home Screen, then tap Add.":
+    "Изберете Додај на почетниот екран, па допрете Додај.",
+  "Open your browser menu and choose Install app or Add to Home screen.":
+    "Отворете го менито на прелистувачот и изберете Инсталирај апликација или Додај на почетниот екран.",
+  "Confirm installation. If the option is missing, try Chrome or Samsung Internet on Android, or Safari on iPhone.":
+    "Потврдете ја инсталацијата. Ако опцијата недостасува, обидете се со Chrome или Samsung Internet на Android, или Safari на iPhone.",
+  "An internet connection is required for reservations and synchronization.":
+    "За резервациите и синхронизацијата е потребна интернет-врска.",
+  "Got it": "Во ред",
+  "You're offline. Connect to view current availability. Changes cannot be saved offline.":
+    "Немате интернет. Поврзете се за тековната достапност. Измените не може да се зачуваат без интернет.",
+  "A new version is ready. Reload when your work is saved.":
+    "Достапна е нова верзија. Вчитајте ја откако ќе ја зачувате работата.",
+  "Reload app": "Вчитај повторно",
+  More: "Повеќе",
+  Calendar: "Календар",
+  "More options": "Повеќе опции",
+  "Primary navigation": "Главна навигација",
   Available: "Слободно",
   Reservation: "Резервација",
   "Check the entered values.": "Проверете ги внесените вредности.",

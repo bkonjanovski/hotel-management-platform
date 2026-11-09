@@ -1,0 +1,1 @@
+-- Intentionally empty: production and local accounts start with no guest data.

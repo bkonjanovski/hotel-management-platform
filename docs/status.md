@@ -12,13 +12,15 @@ No production URL or Supabase project reference exists yet. The application show
 | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | TypeScript strict checks          | Passed                                                                                               |
 | ESLint                            | Passed                                                                                               |
-| Vitest                            | 46 passed                                                                                            |
+| Vitest                            | 49 passed                                                                                            |
 | Real PostgreSQL integration suite | 25 passed; isolated PostgreSQL 18.6 with Supabase-compatible auth/RLS roles; clean shutdown verified |
 | Playwright Chromium               | 5 passed; 1 authenticated workflow skipped because no test credentials are configured                |
 | Next.js production build          | Passed                                                                                               |
 | npm dependency audit              | Zero reported vulnerabilities after targeted minimatch override                                      |
 | Live DNS-pinned HTTPS fetch       | Passed against the official Node.js release index; no calendar/guest data imported                   |
 | GitHub credential                 | Verified account `bkonjanovski`; remote initially empty                                              |
+
+GitHub CI passed on Linux for initial application revision 8d57d23, including database tests, browser smoke tests, and the production build.
 
 The database checks cover direct date validation, adjacency, pending/cancelled behavior, manual blocks, concurrent booking attempts, tenant isolation, credential-column protection, sync concurrency/fencing, external conflict preservation, idempotency, changed/removed/returning events, failed/partial import safety, and feed token lifecycle. The browser checks cover health, login/signup mode, setup state, invalid feed rejection, and a narrow-screen layout.
 

@@ -1,5 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useI18n, LanguageSwitcher } from "./i18n-provider";
+import { CurrencySelect } from "./currency-select";
+import { statusLabels } from "@/lib/i18n/messages";
+import { enGB, mk } from "date-fns/locale";
 import { useCallback, useRef, useState, useTransition } from "react";
 import {
   addDays,
@@ -67,9 +71,9 @@ const nav = [
   { id: "properties", label: "Properties & units", icon: Building2 },
   { id: "channels", label: "Channel connections", icon: Link2 },
 ];
-const sourceName = (s: string) =>
+const sourceLabel = (s: string) =>
   s === "booking_com" ? "Booking.com" : s === "airbnb" ? "Airbnb" : "Direct";
-const dateLabel = (s: string) => format(parseISO(s), "dd MMM yyyy");
+
 type Modal =
   | { kind: "property"; value?: Property }
   | { kind: "unit"; value?: Unit }
@@ -93,12 +97,14 @@ function ActionForm({
   submit?: string;
   confirmation?: string;
 }) {
+  const { t } = useI18n();
+
   const [result, setResult] = useState<ActionResult>();
   const [pending, start] = useTransition();
   return (
     <form
       onSubmit={(event) => {
-        if (confirmation && !window.confirm(confirmation))
+        if (confirmation && !window.confirm(t(confirmation)))
           event.preventDefault();
       }}
       action={(form) =>
@@ -119,24 +125,28 @@ function ActionForm({
       {children}
       {result?.message && (
         <div className={result.ok ? "success" : "form-error"} role="status">
-          {result.message}
+          {t(result.message)}
         </div>
       )}
       {result?.feedUrl && (
         <label>
-          Private feed URL
+          {" "}
+          {t("Private feed URL")}{" "}
           <input
             readOnly
             value={result.feedUrl}
             onFocus={(e) => e.target.select()}
           />
           <small>
-            Treat this URL as a password. It contains no guest details.
+            {" "}
+            {t(
+              "Treat this URL as a password. It contains no guest details.",
+            )}{" "}
           </small>
         </label>
       )}
       <Button type="submit" disabled={pending}>
-        {pending ? "Working…" : submit}
+        {pending ? t("Working…") : t(submit)}
       </Button>
     </form>
   );
@@ -150,11 +160,13 @@ function Empty({
   description: string;
   action?: React.ReactNode;
 }) {
+  const { t } = useI18n();
+
   return (
     <div className="empty">
       <BedDouble size={30} />
-      <h3>{title}</h3>
-      <p>{description}</p>
+      <h3>{t(title)}</h3>
+      <p>{t(description)}</p>
       {action}
     </div>
   );
@@ -167,6 +179,12 @@ export function WorkspaceApp({
   data: Workspace;
   page: string;
 }) {
+  const { t, locale } = useI18n();
+  const dateLocale = locale === "mk" ? mk : enGB;
+  const sourceName = (value: string) => t(sourceLabel(value));
+  const dateLabel = (value: string) =>
+    format(parseISO(value), "dd MMM yyyy", { locale: dateLocale });
+
   const [property, setProperty] = useState("all");
   const [modal, setModal] = useState<Modal>(null);
   const [toast, setToast] = useState("");
@@ -203,9 +221,9 @@ export function WorkspaceApp({
   const connections = data.connections.filter((c) => ids.has(c.property_id));
   const conflicts = data.conflicts.filter((c) => ids.has(c.property_id));
   const unitName = (id: string) =>
-    data.units.find((u) => u.id === id)?.name || "Unit";
+    data.units.find((u) => u.id === id)?.name || t("Unit");
   const propertyName = (id: string) =>
-    data.properties.find((p) => p.id === id)?.name || "Property";
+    data.properties.find((p) => p.id === id)?.name || t("Property");
   const todayFor = (propertyId: string) =>
     todayInZone(
       data.properties.find((p) => p.id === propertyId)?.timezone || "UTC",
@@ -249,12 +267,12 @@ export function WorkspaceApp({
         <table>
           <thead>
             <tr>
-              <th>Guest / calendar event</th>
-              <th>Unit</th>
-              <th>Check-in</th>
-              <th>Check-out</th>
-              <th>Source</th>
-              <th>Status</th>
+              <th>{t("Guest / calendar event")}</th>
+              <th>{t("Unit")}</th>
+              <th>{t("Check-in")}</th>
+              <th>{t("Check-out")}</th>
+              <th>{t("Source")}</th>
+              <th>{t("Status")}</th>
               <th></th>
             </tr>
           </thead>
@@ -266,7 +284,7 @@ export function WorkspaceApp({
                     className="text-button strong"
                     onClick={() => open({ kind: "reservation", value: r })}
                   >
-                    {r.guest_name || "External calendar block"}
+                    {r.guest_name || t("External calendar block")}
                   </button>
                   <span className="table-sub">
                     {propertyName(r.property_id)}
@@ -282,13 +300,13 @@ export function WorkspaceApp({
                 </td>
                 <td>
                   <span className={`status ${r.status}`}>
-                    {r.status.replaceAll("_", " ")}
+                    {t(statusLabels[r.status] || r.status)}
                   </span>
                 </td>
                 <td>
                   <button
                     className="icon-button"
-                    aria-label="View reservation"
+                    aria-label={t("View reservation")}
                     onClick={() => open({ kind: "reservation", value: r })}
                   >
                     <ArrowUpRight size={16} />
@@ -318,10 +336,10 @@ export function WorkspaceApp({
       <section className="panel calendar-panel">
         <div className="panel-heading">
           <div>
-            <h2>{format(start, "MMMM yyyy")}</h2>
+            <h2>{format(start, "MMMM yyyy", { locale: dateLocale })}</h2>
             <p>
-              {units.filter((u) => u.active).length} active units · check-out
-              dates are available
+              {units.filter((u) => u.active).length}{" "}
+              {t("active units · check-out dates are available")}{" "}
             </p>
           </div>
           <div className="toolbar">
@@ -330,13 +348,15 @@ export function WorkspaceApp({
                 className={period === "week" ? "selected" : ""}
                 onClick={() => setPeriod("week")}
               >
-                Week
+                {" "}
+                {t("Week")}{" "}
               </button>
               <button
                 className={period === "month" ? "selected" : ""}
                 onClick={() => setPeriod("month")}
               >
-                Month
+                {" "}
+                {t("Month")}{" "}
               </button>
             </div>
             <Button
@@ -344,11 +364,12 @@ export function WorkspaceApp({
               size="sm"
               onClick={() => setCalendarDate(format(new Date(), "yyyy-MM-dd"))}
             >
-              Today
+              {" "}
+              {t("Today")}{" "}
             </Button>
             <button
               className="icon-button"
-              aria-label="Previous period"
+              aria-label={t("Previous period")}
               onClick={() =>
                 setCalendarDate(
                   format(
@@ -364,7 +385,7 @@ export function WorkspaceApp({
             </button>
             <button
               className="icon-button"
-              aria-label="Next period"
+              aria-label={t("Next period")}
               onClick={() =>
                 setCalendarDate(
                   format(
@@ -388,7 +409,7 @@ export function WorkspaceApp({
                 gridTemplateColumns: `180px repeat(${days},minmax(80px,1fr))`,
               }}
             >
-              <div className="unit-cell">UNITS / DATES</div>
+              <div className="unit-cell">{t("UNITS / DATES")}</div>
               {dates.map((d) => (
                 <div
                   key={d.toISOString()}
@@ -398,7 +419,7 @@ export function WorkspaceApp({
                       : ""
                   }
                 >
-                  <small>{format(d, "EEE")}</small>
+                  <small>{format(d, "EEE", { locale: dateLocale })}</small>
                   <strong>{format(d, "dd")}</strong>
                 </div>
               ))}
@@ -425,7 +446,9 @@ export function WorkspaceApp({
                     id: r.id,
                     start: r.check_in,
                     end: r.check_out,
-                    label: r.guest_name || `${sourceName(r.source)} · blocked`,
+                    label:
+                      r.guest_name ||
+                      `${sourceName(r.source)} · ${t("Unavailable")}`,
                     source: r.source,
                     r,
                   })),
@@ -433,7 +456,7 @@ export function WorkspaceApp({
                     id: b.id,
                     start: b.start_date,
                     end: b.end_date,
-                    label: b.reason || "Manual block",
+                    label: b.reason || t("Manual block"),
                     source: "manual",
                     r: undefined,
                   })),
@@ -477,7 +500,7 @@ export function WorkspaceApp({
                           <div
                             className={`day-cell ${day === todayFor(unit.property_id) ? "today" : ""}`}
                             key={day}
-                            aria-label={`${unit.name}, ${day}: ${unavailable ? "unavailable" : "available"}`}
+                            aria-label={`${unit.name}, ${day}: ${unavailable ? t("Unavailable") : t("Available")}`}
                           />
                         );
                       })}
@@ -511,7 +534,7 @@ export function WorkspaceApp({
                                     `${item.label}: ${dateLabel(item.start)} – ${dateLabel(item.end)}`,
                                   )
                             }
-                            title={`${item.label}, ${dateLabel(item.start)} – ${dateLabel(item.end)}${conflict ? " · Conflict" : ""}`}
+                            title={`${item.label}, ${dateLabel(item.start)} – ${dateLabel(item.end)}${conflict ? t(" · Conflict") : ""}`}
                           >
                             {conflict && <AlertTriangle size={12} />}{" "}
                             {item.label}
@@ -527,8 +550,7 @@ export function WorkspaceApp({
         <div className="calendar-footer">
           <div className="legend">
             <span>
-              <i className="direct" />
-              Direct
+              <i className="direct" /> {t("Direct")}{" "}
             </span>
             <span>
               <i className="airbnb" />
@@ -539,18 +561,21 @@ export function WorkspaceApp({
               Booking.com
             </span>
             <span>
-              <i className="manual" />
-              Manual block
+              <i className="manual" /> {t("Manual block")}{" "}
             </span>
           </div>
-          <span className="muted">Pending reservations hold availability</span>
+          <span className="muted">
+            {t("Pending reservations hold availability")}
+          </span>
         </div>
         {!units.some((u) => u.active) && (
           <Empty
-            title="A place for every stay"
+            title={t("A place for every stay")}
             description="Add your first physical unit to start using the calendar."
             action={
-              <Button onClick={() => open({ kind: "unit" })}>Add unit</Button>
+              <Button onClick={() => open({ kind: "unit" })}>
+                {t("Add unit")}
+              </Button>
             }
           />
         )}
@@ -560,28 +585,30 @@ export function WorkspaceApp({
 
   const titles: Record<string, [string, string]> = {
     dashboard: [
-      "Your property, at a glance.",
-      "A little clarity for a busy day. Here’s what’s happening.",
+      t("Your property, at a glance."),
+      t("A little clarity for a busy day. Here’s what’s happening."),
     ],
     calendar: [
-      "Every stay. One clear view.",
-      "Your physical units and availability across every connected calendar.",
+      t("Every stay. One clear view."),
+      t(
+        "Your physical units and availability across every connected calendar.",
+      ),
     ],
     reservations: [
-      "Reservations",
-      "Keep track of arrivals, departures, and the stays in between.",
+      t("Reservations"),
+      t("Keep track of arrivals, departures, and the stays in between."),
     ],
     properties: [
-      "Properties & units",
-      "A home for every independently bookable room or rental.",
+      t("Properties & units"),
+      t("A home for every independently bookable room or rental."),
     ],
     channels: [
-      "Your channels, connected.",
-      "Import unavailable dates from your existing listing calendars.",
+      t("Your channels, connected."),
+      t("Import unavailable dates from your existing listing calendars."),
     ],
     settings: [
-      "Workspace settings",
-      "Make Staydesk feel at home in your operation.",
+      t("Workspace settings"),
+      t("Make Staydesk feel at home in your operation."),
     ],
   };
   return (
@@ -596,14 +623,14 @@ export function WorkspaceApp({
             {data.displayName.slice(0, 1).toUpperCase()}
           </span>
           <div>
-            <strong>Your workspace</strong>
+            <strong>{t("Your workspace")}</strong>
             <small>
               {data.properties.length}{" "}
-              {data.properties.length === 1 ? "property" : "properties"}
+              {t(data.properties.length === 1 ? "property" : "properties")}
             </small>
           </div>
         </div>
-        <p className="nav-label">WORKSPACE</p>
+        <p className="nav-label">{t("WORKSPACE")}</p>
         <nav>
           {nav.map((n) => (
             <Link
@@ -612,7 +639,7 @@ export function WorkspaceApp({
               className={page === n.id ? "active" : ""}
             >
               <n.icon size={19} />
-              {n.label}
+              {t(n.label)}
               {n.id === "channels" && warnings.length > 0 && (
                 <span className="nav-count">{warnings.length}</span>
               )}
@@ -622,29 +649,28 @@ export function WorkspaceApp({
         <div className="sidebar-bottom">
           <div className="read-only-card">
             <ShieldCheck size={19} />
-            <strong>Your listings, protected.</strong>
-            <p>Channel imports are read-only. You’re always in control.</p>
+            <strong>{t("Your listings, protected.")}</strong>
+            <p>
+              {t("Channel imports are read-only. You’re always in control.")}
+            </p>
           </div>
           <Link
             className={page === "settings" ? "active" : ""}
             href="/settings"
           >
-            <Settings2 size={18} />
-            Settings
+            <Settings2 size={18} /> {t("Settings")}{" "}
           </Link>
           <a
             href="https://www.airbnb.com/help/article/99"
             target="_blank"
             rel="noreferrer"
           >
-            <CircleHelp size={18} />
-            Calendar help
+            <CircleHelp size={18} /> {t("Calendar help")}{" "}
             <ArrowUpRight size={14} />
           </a>
           <form action={logout}>
             <button className="sidebar-logout">
-              <LogOut size={17} />
-              Sign out
+              <LogOut size={17} /> {t("Sign out")}{" "}
             </button>
           </form>
           <div className="profile">
@@ -653,7 +679,7 @@ export function WorkspaceApp({
             </span>
             <div>
               <strong>{data.displayName}</strong>
-              <small>Property owner</small>
+              <small>{t("Property owner")}</small>
             </div>
           </div>
         </div>
@@ -661,26 +687,30 @@ export function WorkspaceApp({
       <div className="main-shell">
         <header className="topbar">
           <span>
-            Workspace <span className="breadcrumb">/</span>{" "}
+            {" "}
+            {t("Workspace")} <span className="breadcrumb">/</span>{" "}
             <strong>
-              {nav.find((n) => n.id === page)?.label || "Settings"}
+              {t(nav.find((n) => n.id === page)?.label || "Settings")}
             </strong>
           </span>
           <div className="topbar-right">
-            <span className="live-dot" />
-            Read-only channel imports
+            <span className="live-dot" /> {t("Read-only channel imports")}{" "}
             <span className="top-date">
-              {format(new Date(), "EEE, dd MMM yyyy")}
+              {format(new Date(), "EEE, dd MMM yyyy", { locale: dateLocale })}
             </span>
           </div>
+          <LanguageSwitcher />
         </header>
         <main className="main-content">
           <div className="page-heading">
             <div>
               <p className="eyebrow">
                 {page === "dashboard"
-                  ? "WELCOME TO YOUR WORKSPACE"
-                  : "STAYDESK / " + page.toUpperCase()}
+                  ? t("WELCOME TO YOUR WORKSPACE")
+                  : "STAYDESK / " +
+                    t(
+                      nav.find((n) => n.id === page)?.label || "Settings",
+                    ).toLocaleUpperCase()}
               </p>
               <h1>{titles[page][0]}</h1>
               <p>{titles[page][1]}</p>
@@ -689,16 +719,15 @@ export function WorkspaceApp({
               disabled={!data.units.some((u) => u.active)}
               onClick={() => open({ kind: "reservation" })}
             >
-              <Plus size={17} />
-              New reservation
+              <Plus size={17} /> {t("New reservation")}{" "}
             </Button>
           </div>
           {toast && (
             <div role="status" className="toast">
               <Check size={17} />
-              {toast}
+              {t(toast)}
               <button
-                aria-label="Dismiss notification"
+                aria-label={t("Dismiss notification")}
                 onClick={() => setToast("")}
               >
                 <X size={16} />
@@ -709,11 +738,11 @@ export function WorkspaceApp({
             <label className="property-filter">
               <Building2 size={16} />
               <select
-                aria-label="Filter by property"
+                aria-label={t("Filter by property")}
                 value={property}
                 onChange={(e) => setProperty(e.target.value)}
               >
-                <option value="all">All properties</option>
+                <option value="all">{t("All properties")}</option>
                 {data.properties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -722,24 +751,25 @@ export function WorkspaceApp({
               </select>
             </label>
             <span className="muted">
-              {units.filter((u) => u.active).length} active units across{" "}
+              {units.filter((u) => u.active).length} {t("active units across")}{" "}
               {properties.length}{" "}
-              {properties.length === 1 ? "property" : "properties"}
+              {t(properties.length === 1 ? "property" : "properties")}
             </span>
           </div>
           {data.properties.length === 0 && (
             <section className="onboarding">
               <div>
-                <p className="eyebrow">LET’S GET YOU SETTLED</p>
-                <h2>A clearer calendar starts with your property.</h2>
+                <p className="eyebrow">{t("LET’S GET YOU SETTLED")}</p>
+                <h2>{t("A clearer calendar starts with your property.")}</h2>
                 <p>
-                  1. Create a property → 2. Add physical units → 3. Connect
-                  calendars → 4. Import dates
+                  {" "}
+                  {t(
+                    "1. Create a property → 2. Add physical units → 3. Connect calendars → 4. Import dates",
+                  )}{" "}
                 </p>
               </div>
               <Button onClick={() => open({ kind: "property" })}>
-                <Plus size={16} />
-                Create first property
+                <Plus size={16} /> {t("Create first property")}{" "}
               </Button>
             </section>
           )}
@@ -748,13 +778,17 @@ export function WorkspaceApp({
               <AlertTriangle size={20} />
               <div>
                 <strong>
-                  {conflicts.length} availability{" "}
-                  {conflicts.length === 1 ? "conflict needs" : "conflicts need"}{" "}
-                  attention
+                  {conflicts.length} {t("availability")}{" "}
+                  {conflicts.length === 1
+                    ? t("conflict needs")
+                    : t("conflicts need")}{" "}
+                  {t("attention")}{" "}
                 </strong>
                 <p>
-                  Overlapping external events are preserved. Review the calendar
-                  and resolve bookings with the original platforms.
+                  {" "}
+                  {t(
+                    "Overlapping external events are preserved. Review the calendar and resolve bookings with the original platforms.",
+                  )}{" "}
                 </p>
                 <ul>
                   {conflicts.slice(0, 8).map((c, i) => (
@@ -769,7 +803,9 @@ export function WorkspaceApp({
                           if (r) open({ kind: "reservation", value: r });
                         }}
                       >
-                        Review overlapping {c.kind}
+                        {" "}
+                        {t("Review overlapping")}{" "}
+                        {t(statusLabels[c.kind] || c.kind)}
                       </button>
                     </li>
                   ))}
@@ -782,27 +818,27 @@ export function WorkspaceApp({
               <div className="stats-grid">
                 {[
                   {
-                    label: "Occupied units today",
+                    label: t("Occupied units today"),
                     value: occupied.size,
-                    detail: `of ${units.filter((u) => u.active).length} active units · includes blocks`,
+                    detail: `${t("of")} ${units.filter((u) => u.active).length} ${t("active units · includes blocks")}`,
                     icon: BedDouble,
                   },
                   {
-                    label: "Arrivals today",
+                    label: t("Arrivals today"),
                     value: arrivals.length,
-                    detail: "Check-ins and external blocks",
+                    detail: t("Check-ins and external blocks"),
                     icon: ArrowDownLeft,
                   },
                   {
-                    label: "Departures today",
+                    label: t("Departures today"),
                     value: departures.length,
-                    detail: "Check-outs and released dates",
+                    detail: t("Check-outs and released dates"),
                     icon: ArrowUpRight,
                   },
                   {
-                    label: "Upcoming stays & blocks",
+                    label: t("Upcoming stays & blocks"),
                     value: upcoming.length,
-                    detail: `${properties.length} properties · ${units.length} total units`,
+                    detail: `${properties.length} ${t("properties")} · ${units.length} ${t("total units")}`,
                     icon: CalendarDays,
                   },
                 ].map((s) => (
@@ -820,18 +856,21 @@ export function WorkspaceApp({
                 <section className="panel">
                   <div className="panel-heading">
                     <div>
-                      <h2>Coming up next</h2>
-                      <p>Your upcoming reservations and calendar blocks</p>
+                      <h2>{t("Coming up next")}</h2>
+                      <p>
+                        {t("Your upcoming reservations and calendar blocks")}
+                      </p>
                     </div>
                     <Link href="/reservations" className="text-link">
-                      View all <ArrowUpRight size={15} />
+                      {" "}
+                      {t("View all")} <ArrowUpRight size={15} />
                     </Link>
                   </div>
                   {upcoming.length ? (
                     reservationRows(upcoming.slice(0, 5))
                   ) : (
                     <Empty
-                      title="Ready for your next guest"
+                      title={t("Ready for your next guest")}
                       description="Create a direct reservation or import a channel calendar to see upcoming stays."
                     />
                   )}
@@ -839,8 +878,8 @@ export function WorkspaceApp({
                 <section className="panel channel-summary">
                   <div className="panel-heading">
                     <div>
-                      <h2>Channel health</h2>
-                      <p>A quick check on your connections</p>
+                      <h2>{t("Channel health")}</h2>
+                      <p>{t("A quick check on your connections")}</p>
                     </div>
                     <Globe2 size={20} />
                   </div>
@@ -856,14 +895,16 @@ export function WorkspaceApp({
                         <div>
                           <strong>{sourceName(channel)}</strong>
                           <small>
-                            {matches.length} connected{" "}
-                            {matches.length === 1 ? "listing" : "listings"}
+                            {matches.length} {t("connected")}{" "}
+                            {t(matches.length === 1 ? "listing" : "listings")}
                           </small>
                         </div>
                         <span
                           className={`status ${matches.length && matches.every((c) => c.sync_status === "success") ? "confirmed" : "pending"}`}
                         >
-                          {matches.length ? "Review status" : "Not connected"}
+                          {matches.length
+                            ? t("Review status")
+                            : t("Not connected")}
                         </span>
                       </div>
                     );
@@ -871,12 +912,15 @@ export function WorkspaceApp({
                   <div className="channel-note">
                     <Clock3 size={15} />
                     <span>
-                      Calendar feeds update when you run a sync. Changes are not
-                      real-time.
+                      {" "}
+                      {t(
+                        "Calendar feeds update when you run a sync. Changes are not real-time.",
+                      )}{" "}
                     </span>
                   </div>
                   <Link className="text-link" href="/channels">
-                    Manage connections <ArrowUpRight size={15} />
+                    {" "}
+                    {t("Manage connections")} <ArrowUpRight size={15} />
                   </Link>
                 </section>
               </div>
@@ -885,23 +929,26 @@ export function WorkspaceApp({
                   <RefreshCw size={19} />
                   <div>
                     <strong>
-                      {warnings.length} connections need a refresh
+                      {warnings.length} {t("connections need a refresh")}{" "}
                     </strong>
                     <p>
-                      A calendar has not synced yet, failed, or was last synced
-                      over 24 hours ago.{" "}
-                      <Link href="/channels">Review connections →</Link>
+                      {" "}
+                      {t(
+                        "A calendar has not synced yet, failed, or was last synced over 24 hours ago.",
+                      )}{" "}
+                      <Link href="/channels">{t("Review connections →")}</Link>
                     </p>
                   </div>
                 </div>
               )}
               <div className="section-title">
                 <div>
-                  <h2>Your reservation calendar</h2>
-                  <p>A clear view of the days ahead.</p>
+                  <h2>{t("Your reservation calendar")}</h2>
+                  <p>{t("A clear view of the days ahead.")}</p>
                 </div>
                 <Link className="text-link" href="/calendar">
-                  Open calendar <ArrowUpRight size={15} />
+                  {" "}
+                  {t("Open calendar")} <ArrowUpRight size={15} />
                 </Link>
               </div>
               {calendar()}
@@ -912,7 +959,7 @@ export function WorkspaceApp({
                     <strong>
                       {active.filter((r) => r.source === s).length}
                     </strong>
-                    <span className="muted">active stays / blocks</span>
+                    <span className="muted">{t("active stays / blocks")}</span>
                   </div>
                 ))}
               </section>
@@ -922,28 +969,30 @@ export function WorkspaceApp({
             <>
               <div className="section-title">
                 <span className="muted">
-                  Blank cells are available. Colored blocks are unavailable.
+                  {" "}
+                  {t(
+                    "Blank cells are available. Colored blocks are unavailable.",
+                  )}{" "}
                 </span>
                 <Button
                   variant="outline"
                   disabled={!data.units.some((u) => u.active)}
                   onClick={() => open({ kind: "block" })}
                 >
-                  <Ban size={16} />
-                  Block dates
+                  <Ban size={16} /> {t("Block dates")}{" "}
                 </Button>
               </div>
               {calendar()}
               <section className="panel block-list">
                 <div className="panel-heading">
-                  <h2>Manual availability blocks</h2>
+                  <h2>{t("Manual availability blocks")}</h2>
                 </div>
                 {blocks.length ? (
                   blocks.map((b) => (
                     <div className="list-row" key={b.id}>
                       <span>
                         <strong>{unitName(b.unit_id)}</strong> ·{" "}
-                        {b.reason || "Unavailable"}
+                        {b.reason || t("Unavailable")}
                         <small>
                           {dateLabel(b.start_date)} → {dateLabel(b.end_date)}
                         </small>
@@ -958,7 +1007,9 @@ export function WorkspaceApp({
                     </div>
                   ))
                 ) : (
-                  <p className="padded muted">No manually blocked dates.</p>
+                  <p className="padded muted">
+                    {t("No manually blocked dates.")}
+                  </p>
                 )}
               </section>
             </>
@@ -969,47 +1020,51 @@ export function WorkspaceApp({
                 <label className="search-field">
                   <Search size={16} />
                   <input
-                    aria-label="Search reservations"
-                    placeholder="Search guest or unit…"
+                    aria-label={t("Search reservations")}
+                    placeholder={t("Search guest or unit…")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </label>
                 <select
-                  aria-label="Filter source"
+                  aria-label={t("Filter source")}
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
                 >
-                  <option value="all">All sources</option>
-                  <option value="direct">Direct</option>
+                  <option value="all">{t("All sources")}</option>
+                  <option value="direct">{t("Direct")}</option>
                   <option value="airbnb">Airbnb</option>
                   <option value="booking_com">Booking.com</option>
                 </select>
                 <select
-                  aria-label="Filter status"
+                  aria-label={t("Filter status")}
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >
-                  <option value="all">All statuses</option>
+                  <option value="all">{t("All statuses")}</option>
                   {["confirmed", "pending", "cancelled", "external_block"].map(
                     (s) => (
-                      <option key={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {t(statusLabels[s] || s)}
+                      </option>
                     ),
                   )}
                 </select>
                 <label>
-                  From
+                  {" "}
+                  {t("From")}{" "}
                   <input
-                    aria-label="Reservations from"
+                    aria-label={t("Reservations from")}
                     type="date"
                     value={from}
                     onChange={(e) => setFrom(e.target.value)}
                   />
                 </label>
                 <label>
-                  Through
+                  {" "}
+                  {t("Through")}{" "}
                   <input
-                    aria-label="Reservations through"
+                    aria-label={t("Reservations through")}
                     type="date"
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
@@ -1020,7 +1075,7 @@ export function WorkspaceApp({
                 reservationRows(filtered)
               ) : (
                 <Empty
-                  title="No reservations found"
+                  title={t("No reservations found")}
                   description="Try another filter, add a direct reservation, or import an external calendar."
                 />
               )}
@@ -1029,10 +1084,11 @@ export function WorkspaceApp({
           {page === "properties" && (
             <>
               <div className="section-title">
-                <h2>{properties.length} properties</h2>
+                <h2>
+                  {properties.length} {t("properties")}
+                </h2>
                 <Button onClick={() => open({ kind: "property" })}>
-                  <Plus size={16} />
-                  Add property
+                  <Plus size={16} /> {t("Add property")}{" "}
                 </Button>
               </div>
               {properties.map((p) => (
@@ -1045,7 +1101,7 @@ export function WorkspaceApp({
                       <div>
                         <h2>{p.name}</h2>
                         <p>
-                          {p.address || "No address added"} · {p.timezone} ·{" "}
+                          {p.address || t("No address added")} · {p.timezone} ·{" "}
                           {p.currency}
                         </p>
                       </div>
@@ -1054,7 +1110,8 @@ export function WorkspaceApp({
                       variant="outline"
                       onClick={() => open({ kind: "property", value: p })}
                     >
-                      Edit property
+                      {" "}
+                      {t("Edit property")}{" "}
                     </Button>
                   </div>
                   <div className="unit-cards">
@@ -1066,15 +1123,16 @@ export function WorkspaceApp({
                           <span
                             className={`status ${u.active ? "confirmed" : "cancelled"}`}
                           >
-                            {u.active ? "Active" : "Inactive"}
+                            {u.active ? t("Active") : t("Inactive")}
                           </span>
                           <h3>{u.name}</h3>
                           <p>
                             {u.description ||
-                              "Independently bookable physical inventory"}
+                              t("Independently bookable physical inventory")}
                           </p>
                           <small>
-                            <Users size={14} /> Up to {u.capacity} guests
+                            <Users size={14} /> {t("Up to")} {u.capacity}{" "}
+                            {t("guests")}{" "}
                           </small>
                           <div>
                             <Button
@@ -1082,14 +1140,16 @@ export function WorkspaceApp({
                               size="sm"
                               onClick={() => open({ kind: "unit", value: u })}
                             >
-                              Edit unit
+                              {" "}
+                              {t("Edit unit")}{" "}
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => open({ kind: "feed", unit: u })}
                             >
-                              Availability feed
+                              {" "}
+                              {t("Availability feed")}{" "}
                             </Button>
                           </div>
                         </article>
@@ -1110,8 +1170,7 @@ export function WorkspaceApp({
                         })
                       }
                     >
-                      <Plus size={22} />
-                      Add a rental unit
+                      <Plus size={22} /> {t("Add a rental unit")}{" "}
                     </button>
                   </div>
                 </section>
@@ -1123,23 +1182,22 @@ export function WorkspaceApp({
               <div className="notice">
                 <ShieldCheck size={22} />
                 <div>
-                  <strong>Read-only by design</strong>
+                  <strong>{t("Read-only by design")}</strong>
                   <p>
-                    Imports show unavailable dates, which may be bookings or
-                    calendar blocks. They do not update your live listings.
-                    Booking.com must offer calendar export for your listing. Do
-                    not connect export feeds to live channels yet.
+                    {" "}
+                    {t(
+                      "Imports show unavailable dates, which may be bookings or calendar blocks. They do not update your live listings. Booking.com must offer calendar export for your listing. Do not connect export feeds to live channels yet.",
+                    )}{" "}
                   </p>
                 </div>
               </div>
               <div className="section-title">
-                <h2>Calendar connections</h2>
+                <h2>{t("Calendar connections")}</h2>
                 <Button
                   disabled={!data.units.some((u) => u.active)}
                   onClick={() => open({ kind: "connection" })}
                 >
-                  <Plus size={16} />
-                  Connect a calendar
+                  <Plus size={16} /> {t("Connect a calendar")}{" "}
                 </Button>
               </div>
               {connections.length ? (
@@ -1160,21 +1218,25 @@ export function WorkspaceApp({
                         <span
                           className={`status ${c.sync_status === "success" ? "confirmed" : "pending"}`}
                         >
-                          {!c.sync_enabled ? "Paused" : c.sync_status}
+                          {!c.sync_enabled
+                            ? t("Paused")
+                            : t(statusLabels[c.sync_status] || c.sync_status)}
                         </span>
                       </div>
                       <dl>
-                        <dt>Listing reference</dt>
+                        <dt>{t("Listing reference")}</dt>
                         <dd>{c.external_listing_id}</dd>
-                        <dt>Last synchronized</dt>
+                        <dt>{t("Last synchronized")}</dt>
                         <dd>
                           {c.last_synced_at
-                            ? new Date(c.last_synced_at).toLocaleString()
-                            : "Not yet synchronized"}
+                            ? new Date(c.last_synced_at).toLocaleString(
+                                locale === "mk" ? "mk-MK" : "en-GB",
+                              )
+                            : t("Not yet synchronized")}
                         </dd>
                       </dl>
                       {c.last_error && (
-                        <p className="form-error">{c.last_error}</p>
+                        <p className="form-error">{t(c.last_error)}</p>
                       )}
                       <div className="connection-actions">
                         <ActionForm
@@ -1188,7 +1250,8 @@ export function WorkspaceApp({
                           variant="outline"
                           onClick={() => open({ kind: "connection", value: c })}
                         >
-                          Configure
+                          {" "}
+                          {t("Configure")}{" "}
                         </Button>
                       </div>
                     </section>
@@ -1197,7 +1260,7 @@ export function WorkspaceApp({
               ) : (
                 <section className="panel">
                   <Empty
-                    title="Bring your calendars together"
+                    title={t("Bring your calendars together")}
                     description="Connect Airbnb and supported Booking.com calendars to the same physical unit. Your calendar URLs stay on the server."
                   />
                 </section>
@@ -1205,8 +1268,8 @@ export function WorkspaceApp({
               <section className="panel history">
                 <div className="panel-heading">
                   <div>
-                    <h2>Synchronization history</h2>
-                    <p>The 50 most recent runs in this workspace</p>
+                    <h2>{t("Synchronization history")}</h2>
+                    <p>{t("The 50 most recent runs in this workspace")}</p>
                   </div>
                   <RefreshCw size={19} />
                 </div>
@@ -1214,13 +1277,13 @@ export function WorkspaceApp({
                   <table>
                     <thead>
                       <tr>
-                        <th>Started</th>
-                        <th>Unit / channel</th>
-                        <th>Status</th>
-                        <th>Imported</th>
-                        <th>Updated</th>
-                        <th>Removed</th>
-                        <th>Conflicts</th>
+                        <th>{t("Started")}</th>
+                        <th>{t("Unit / channel")}</th>
+                        <th>{t("Status")}</th>
+                        <th>{t("Imported")}</th>
+                        <th>{t("Updated")}</th>
+                        <th>{t("Removed")}</th>
+                        <th>{t("Conflicts")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1237,14 +1300,18 @@ export function WorkspaceApp({
                           return (
                             <tr key={r.id}>
                               <td>
-                                {new Date(r.started_at).toLocaleString()}
-                                <small>{r.error_message}</small>
+                                {new Date(r.started_at).toLocaleString(
+                                  locale === "mk" ? "mk-MK" : "en-GB",
+                                )}
+                                <small>
+                                  {r.error_message && t(r.error_message)}
+                                </small>
                               </td>
                               <td>
                                 {unitName(c.unit_id)}
                                 <small>{sourceName(c.channel)}</small>
                               </td>
-                              <td>{r.status}</td>
+                              <td>{t(statusLabels[r.status] || r.status)}</td>
                               <td>{r.imported_count}</td>
                               <td>{r.updated_count}</td>
                               <td>{r.removed_count}</td>
@@ -1256,16 +1323,20 @@ export function WorkspaceApp({
                   </table>
                 </div>
                 {!data.runs.length && (
-                  <p className="padded muted">No synchronization runs yet.</p>
+                  <p className="padded muted">
+                    {t("No synchronization runs yet.")}
+                  </p>
                 )}
               </section>
               <section className="panel">
                 <div className="panel-heading">
                   <div>
-                    <h2>Unit availability exports</h2>
+                    <h2>{t("Unit availability exports")}</h2>
                     <p>
-                      Private, revocable feeds for testing. No guest information
-                      is included.
+                      {" "}
+                      {t(
+                        "Private, revocable feeds for testing. No guest information is included.",
+                      )}{" "}
                     </p>
                   </div>
                 </div>
@@ -1276,7 +1347,8 @@ export function WorkspaceApp({
                       variant="outline"
                       onClick={() => open({ kind: "feed", unit: u })}
                     >
-                      Manage export feed
+                      {" "}
+                      {t("Manage export feed")}{" "}
                     </Button>
                   </div>
                 ))}
@@ -1286,13 +1358,14 @@ export function WorkspaceApp({
           {page === "settings" && (
             <div className="settings-grid">
               <section className="panel padded">
-                <h2>Your profile</h2>
+                <h2>{t("Your profile")}</h2>
                 <ActionForm
                   action={saveProfile}
                   onSuccess={(r) => setToast(r.message)}
                 >
                   <label>
-                    Display name
+                    {" "}
+                    {t("Display name")}{" "}
                     <input
                       name="display_name"
                       defaultValue={data.displayName}
@@ -1303,10 +1376,12 @@ export function WorkspaceApp({
                 </ActionForm>
               </section>
               <section className="panel padded">
-                <h2>Property preferences</h2>
+                <h2>{t("Property preferences")}</h2>
                 <p className="muted">
-                  Timezones and currencies are set per property. Dates are
-                  stored as calendar dates, with an exclusive check-out.
+                  {" "}
+                  {t(
+                    "Timezones and currencies are set per property. Dates are stored as calendar dates, with an exclusive check-out.",
+                  )}{" "}
                 </p>
                 {properties.map((p) => (
                   <div className="list-row" key={p.id}>
@@ -1320,27 +1395,30 @@ export function WorkspaceApp({
                       variant="outline"
                       onClick={() => open({ kind: "property", value: p })}
                     >
-                      Edit
+                      {" "}
+                      {t("Edit")}{" "}
                     </Button>
                   </div>
                 ))}
               </section>
               <section className="panel padded">
-                <h2>Account</h2>
+                <h2>{t("Account")}</h2>
                 <p className="muted">
-                  Channel imports never change your external listings.
+                  {" "}
+                  {t(
+                    "Channel imports never change your external listings.",
+                  )}{" "}
                 </p>
                 <form action={logout}>
-                  <Button variant="outline">Sign out</Button>
+                  <Button variant="outline">{t("Sign out")}</Button>
                 </form>
               </section>
             </div>
           )}
           <footer className="page-footer">
-            <span>Staydesk · A little more room to breathe.</span>
+            <span>{t("Staydesk · A little more room to breathe.")}</span>
             <span>
-              <ShieldCheck size={14} />
-              Read-only integrations
+              <ShieldCheck size={14} /> {t("Read-only integrations")}{" "}
             </span>
           </footer>
         </main>
@@ -1355,24 +1433,24 @@ export function WorkspaceApp({
       >
         <div className="modal-heading">
           <div>
-            <p className="eyebrow">YOUR WORKSPACE</p>
+            <p className="eyebrow">{t("YOUR WORKSPACE")}</p>
             <h2>
               {modal?.kind === "property"
-                ? "Property details"
+                ? t("Property details")
                 : modal?.kind === "unit"
-                  ? "Physical unit"
+                  ? t("Physical unit")
                   : modal?.kind === "reservation"
-                    ? "Reservation details"
+                    ? t("Reservation details")
                     : modal?.kind === "block"
-                      ? "Block unavailable dates"
+                      ? t("Block unavailable dates")
                       : modal?.kind === "feed"
-                        ? "Private availability feed"
-                        : "Calendar connection"}
+                        ? t("Private availability feed")
+                        : t("Calendar connection")}
             </h2>
           </div>
           <button
             className="icon-button"
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
             onClick={close}
           >
             <X size={20} />
@@ -1405,6 +1483,8 @@ function ConfirmAction({
   message: string;
   onSuccess: (r: ActionResult) => void;
 }) {
+  const { t } = useI18n();
+
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -1413,14 +1493,14 @@ function ConfirmAction({
         size="sm"
         onClick={() => ref.current?.showModal()}
       >
-        {label}
+        {t(label)}
       </Button>
       <dialog ref={ref} className="modal confirm-modal">
-        <h2>{label}?</h2>
-        <p>{message}</p>
+        <h2>{t(label)}?</h2>
+        <p>{t(message)}</p>
         <ActionForm
           action={action}
-          submit={label}
+          submit={t(label)}
           onSuccess={(r) => {
             onSuccess(r);
             ref.current?.close();
@@ -1429,7 +1509,8 @@ function ConfirmAction({
           <input type="hidden" name="id" value={id} />
         </ActionForm>
         <Button variant="ghost" onClick={() => ref.current?.close()}>
-          Keep it
+          {" "}
+          {t("Keep it")}{" "}
         </Button>
       </dialog>
     </>
@@ -1439,21 +1520,29 @@ function InventoryFields({
   data,
   propertyId,
   unitId,
+  onPropertyChange,
 }: {
   data: Workspace;
   propertyId?: string;
   unitId?: string;
+  onPropertyChange?: (propertyId: string) => void;
 }) {
+  const { t } = useI18n();
+
   const [pid, setPid] = useState(propertyId || data.properties[0]?.id || "");
   return (
     <>
       <label>
-        Property
+        {" "}
+        {t("Property")}{" "}
         <select
           name="property_id"
           required
           value={pid}
-          onChange={(e) => setPid(e.target.value)}
+          onChange={(e) => {
+            setPid(e.target.value);
+            onPropertyChange?.(e.target.value);
+          }}
         >
           {data.properties.map((p) => (
             <option key={p.id} value={p.id}>
@@ -1463,7 +1552,8 @@ function InventoryFields({
         </select>
       </label>
       <label>
-        Physical unit
+        {" "}
+        {t("Physical unit")}{" "}
         <select name="unit_id" required defaultValue={unitId} key={pid}>
           {data.units
             .filter(
@@ -1472,7 +1562,7 @@ function InventoryFields({
             .map((u) => (
               <option key={u.id} value={u.id}>
                 {u.name}
-                {!u.active ? " (inactive)" : ""}
+                {!u.active ? t(" (inactive)") : ""}
               </option>
             ))}
         </select>
@@ -1491,46 +1581,59 @@ function ModalBody({
   saved: (r: ActionResult) => void;
   notify: (r: ActionResult) => void;
 }) {
+  const existingReservation =
+    modal.kind === "reservation" ? modal.value : undefined;
+  const [currency, setCurrency] = useState(
+    existingReservation?.currency ||
+      data.properties.find((p) => p.id === existingReservation?.property_id)
+        ?.currency ||
+      data.properties[0]?.currency ||
+      "EUR",
+  );
+
+  const { t, locale } = useI18n();
+  const dateLocale = locale === "mk" ? mk : enGB;
+  const sourceName = (value: string) => t(sourceLabel(value));
+  const dateLabel = (value: string) =>
+    format(parseISO(value), "dd MMM yyyy", { locale: dateLocale });
+
   if (modal.kind === "property") {
     const p = modal.value;
     return (
       <ActionForm action={saveProperty} onSuccess={saved}>
         {p && <input type="hidden" name="id" value={p.id} />}
         <label>
-          Property name
+          {" "}
+          {t("Property name")}{" "}
           <input
             name="name"
             defaultValue={p?.name}
-            placeholder="e.g. Lakeside Guesthouse"
+            placeholder={t("e.g. Lakeside Guesthouse")}
             required
             maxLength={120}
           />
         </label>
         <label>
-          Address
-          <input name="address" defaultValue={p?.address} />
+          {" "}
+          {t("Address")} <input name="address" defaultValue={p?.address} />
         </label>
         <div className="form-grid">
           <label>
-            Timezone
+            {" "}
+            {t("Timezone")}{" "}
             <input
               name="timezone"
               defaultValue={p?.timezone || "Europe/Skopje"}
               required
               placeholder="Europe/Skopje"
             />
-            <small>IANA timezone</small>
+            <small>{t("IANA timezone")}</small>
           </label>
           <label>
-            Currency
-            <input
-              name="currency"
-              defaultValue={p?.currency || "EUR"}
-              required
-              pattern="[A-Z]{3}"
-              maxLength={3}
-            />
-            <small>Three-letter currency code</small>
+            {" "}
+            {t("Currency")}{" "}
+            <CurrencySelect defaultValue={p?.currency || "EUR"} />
+            <small>{t("Currency changes do not convert prices.")}</small>
           </label>
         </div>
       </ActionForm>
@@ -1542,7 +1645,8 @@ function ModalBody({
       <ActionForm action={saveUnit} onSuccess={saved}>
         {u?.id && <input type="hidden" name="id" value={u.id} />}
         <label>
-          Property
+          {" "}
+          {t("Property")}{" "}
           <select
             name="property_id"
             defaultValue={u?.property_id}
@@ -1560,20 +1664,23 @@ function ModalBody({
           )}
         </label>
         <label>
-          Unit name
+          {" "}
+          {t("Unit name")}{" "}
           <input
             name="name"
             defaultValue={u?.name}
             required
-            placeholder="e.g. Garden apartment"
+            placeholder={t("e.g. Garden apartment")}
           />
         </label>
         <label>
-          Description
+          {" "}
+          {t("Description")}{" "}
           <textarea name="description" defaultValue={u?.description} />
         </label>
         <label>
-          Guest capacity
+          {" "}
+          {t("Guest capacity")}{" "}
           <input
             type="number"
             name="capacity"
@@ -1588,13 +1695,14 @@ function ModalBody({
             type="checkbox"
             name="active"
             defaultChecked={u?.active ?? true}
-          />
-          Active and available for new direct reservations
+          />{" "}
+          {t("Active and available for new direct reservations")}{" "}
         </label>
         <p className="fine-print">
-          Each unit is physical inventory. Map both channel listings to this
-          same unit. Deactivating it keeps existing reservations and calendar
-          history.
+          {" "}
+          {t(
+            "Each unit is physical inventory. Map both channel listings to this same unit. Deactivating it keeps existing reservations and calendar history.",
+          )}{" "}
         </p>
       </ActionForm>
     );
@@ -1607,22 +1715,24 @@ function ModalBody({
           <div className="notice">
             <ShieldCheck size={20} />
             <p>
-              This {sourceName(r.source)} event is read-only. It represents
-              unavailable dates; it may be a reservation or a calendar block.
-              Manage changes on the original platform.
+              {" "}
+              {t("This")} {sourceName(r.source)}{" "}
+              {t(
+                "event is read-only. It represents unavailable dates; it may be a reservation or a calendar block. Manage changes on the original platform.",
+              )}{" "}
             </p>
           </div>
           <dl>
-            <dt>Unit</dt>
+            <dt>{t("Unit")}</dt>
             <dd>{data.units.find((u) => u.id === r.unit_id)?.name}</dd>
-            <dt>Check-in / start</dt>
+            <dt>{t("Check-in / start")}</dt>
             <dd>{dateLabel(r.check_in)}</dd>
-            <dt>Check-out / end</dt>
+            <dt>{t("Check-out / end")}</dt>
             <dd>{dateLabel(r.check_out)}</dd>
-            <dt>Status</dt>
-            <dd>{r.status.replaceAll("_", " ")}</dd>
-            <dt>Guest and price</dt>
-            <dd>Not provided by the calendar</dd>
+            <dt>{t("Status")}</dt>
+            <dd>{t(statusLabels[r.status] || r.status)}</dd>
+            <dt>{t("Guest and price")}</dt>
+            <dd>{t("Not provided by the calendar")}</dd>
           </dl>
         </div>
       );
@@ -1634,9 +1744,16 @@ function ModalBody({
             data={data}
             propertyId={r?.property_id}
             unitId={r?.unit_id}
+            onPropertyChange={(id) => {
+              if (!r)
+                setCurrency(
+                  data.properties.find((p) => p.id === id)?.currency || "EUR",
+                );
+            }}
           />
           <label>
-            Guest name
+            {" "}
+            {t("Guest name")}{" "}
             <input
               name="guest_name"
               defaultValue={r?.guest_name || ""}
@@ -1645,7 +1762,8 @@ function ModalBody({
           </label>
           <div className="form-grid">
             <label>
-              Email
+              {" "}
+              {t("Email")}{" "}
               <input
                 type="email"
                 name="guest_email"
@@ -1653,11 +1771,13 @@ function ModalBody({
               />
             </label>
             <label>
-              Phone
+              {" "}
+              {t("Phone")}{" "}
               <input name="guest_phone" defaultValue={r?.guest_phone || ""} />
             </label>
             <label>
-              Check-in
+              {" "}
+              {t("Check-in")}{" "}
               <input
                 type="date"
                 name="check_in"
@@ -1666,7 +1786,8 @@ function ModalBody({
               />
             </label>
             <label>
-              Check-out
+              {" "}
+              {t("Check-out")}{" "}
               <input
                 type="date"
                 name="check_out"
@@ -1675,15 +1796,17 @@ function ModalBody({
               />
             </label>
             <label>
-              Status
+              {" "}
+              {t("Status")}{" "}
               <select name="status" defaultValue={r?.status || "confirmed"}>
-                <option value="confirmed">Confirmed</option>
-                <option value="pending">Pending (holds dates)</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="confirmed">{t("Confirmed")}</option>
+                <option value="pending">{t("Pending (holds dates)")}</option>
+                <option value="cancelled">{t("Cancelled")}</option>
               </select>
             </label>
             <label>
-              Total price (optional)
+              {" "}
+              {t("Total price (optional)")}{" "}
               <input
                 name="total_price"
                 type="number"
@@ -1693,29 +1816,20 @@ function ModalBody({
               />
             </label>
             <label>
-              Currency
-              <input
-                name="currency"
-                defaultValue={
-                  r?.currency ||
-                  data.properties.find((p) => p.id === r?.property_id)
-                    ?.currency ||
-                  data.properties[0]?.currency ||
-                  "EUR"
-                }
-                pattern="[A-Z]{3}"
-                required
-              />
+              {" "}
+              {t("Currency")}{" "}
+              <CurrencySelect value={currency} onChange={setCurrency} />
             </label>
           </div>
           <label>
-            Notes
-            <textarea name="notes" defaultValue={r?.notes} />
+            {" "}
+            {t("Notes")} <textarea name="notes" defaultValue={r?.notes} />
           </label>
           <p className="fine-print">
-            Check-out is exclusive. Pending and confirmed bookings hold
-            availability. Conflicting direct bookings are rejected by the
-            database.
+            {" "}
+            {t(
+              "Check-out is exclusive. Pending and confirmed bookings hold availability. Conflicting direct bookings are rejected by the database.",
+            )}{" "}
           </p>
         </ActionForm>
         {r && r.status !== "cancelled" && (
@@ -1738,17 +1852,22 @@ function ModalBody({
         <InventoryFields data={data} />
         <div className="form-grid">
           <label>
-            Start date
-            <input name="start_date" type="date" required />
+            {" "}
+            {t("Start date")} <input name="start_date" type="date" required />
           </label>
           <label>
-            End date (exclusive)
+            {" "}
+            {t("End date (exclusive)")}{" "}
             <input name="end_date" type="date" required />
           </label>
         </div>
         <label>
-          Reason
-          <input name="reason" placeholder="e.g. Owner stay or maintenance" />
+          {" "}
+          {t("Reason")}{" "}
+          <input
+            name="reason"
+            placeholder={t("e.g. Owner stay or maintenance")}
+          />
         </label>
       </ActionForm>
     );
@@ -1758,7 +1877,7 @@ function ModalBody({
       <ActionForm
         action={c ? updateConnection : saveConnection}
         onSuccess={saved}
-        submit={c ? "Update connection" : "Connect calendar"}
+        submit={c ? t("Update connection") : t("Connect calendar")}
       >
         {c ? (
           <>
@@ -1772,34 +1891,37 @@ function ModalBody({
                 type="checkbox"
                 name="sync_enabled"
                 defaultChecked={c.sync_enabled}
-              />
-              Enable manual synchronization
+              />{" "}
+              {t("Enable manual synchronization")}{" "}
             </label>
           </>
         ) : (
           <>
             <InventoryFields data={data} />
             <label>
-              Channel
+              {" "}
+              {t("Channel")}{" "}
               <select name="channel">
                 <option value="airbnb">Airbnb</option>
                 <option value="booking_com">
-                  Booking.com (where calendar export is available)
+                  {" "}
+                  {t("Booking.com (where calendar export is available)")}{" "}
                 </option>
               </select>
             </label>
             <label>
-              Listing reference
+              {" "}
+              {t("Listing reference")}{" "}
               <input
                 name="external_listing_id"
                 required
-                placeholder="Your listing ID or a recognizable reference"
+                placeholder={t("Your listing ID or a recognizable reference")}
               />
             </label>
           </>
         )}
         <label>
-          {c ? "Replace calendar URL (optional)" : "Calendar export URL"}
+          {c ? t("Replace calendar URL (optional)") : t("Calendar export URL")}
           <input
             name="calendar_import_url"
             type="url"
@@ -1808,15 +1930,18 @@ function ModalBody({
             autoComplete="off"
           />
           <small>
-            The URL is treated as a credential and is not sent back to your
-            browser.
+            {" "}
+            {t(
+              "The URL is treated as a credential and is not sent back to your browser.",
+            )}{" "}
           </small>
         </label>
         <div className="notice">
           <p>
-            Copy the export URL from your listing’s calendar settings.
-            Booking.com export is not offered for every listing. No Booking.com
-            or Airbnb password is needed.
+            {" "}
+            {t(
+              "Copy the export URL from your listing’s calendar settings. Booking.com export is not offered for every listing. No Booking.com or Airbnb password is needed.",
+            )}{" "}
           </p>
         </div>
       </ActionForm>
@@ -1826,9 +1951,11 @@ function ModalBody({
     return (
       <>
         <p>
-          Availability for <strong>{modal.unit.name}</strong>. Generating a new
-          feed revokes the previous URL. Keep it private and use it for testing
-          only.
+          {" "}
+          {t("Availability for")} <strong>{modal.unit.name}</strong>
+          {t(
+            ". Generating a new feed revokes the previous URL. Keep it private and use it for testing only.",
+          )}{" "}
         </p>
         <ActionForm
           action={rotateFeed}

@@ -15,6 +15,8 @@ if (
   );
 }
 const origin = new URL(process.env.E2E_BASE_URL).origin;
+const fixtureUrl =
+  process.env.E2E_CALENDAR_URL || `${origin}/demo-calendar.ics`;
 const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const serverKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -241,7 +243,7 @@ try {
         unit_id: unit.id,
         channel: "airbnb",
         external_listing_id: `synthetic-${run}`,
-        calendar_import_url: `${origin}/demo-calendar.ics`,
+        calendar_import_url: fixtureUrl,
       })
       .select("id")
       .single(),
@@ -311,11 +313,34 @@ try {
       ...process.env,
       E2E_EMAIL: a.email,
       E2E_PASSWORD: password,
-      E2E_CALENDAR_URL: `${origin}/demo-calendar.ics`,
+      E2E_CALENDAR_URL: fixtureUrl,
     },
   });
   const result = await new Promise((resolve) => child.on("exit", resolve));
   assert.equal(result, 0, "Authenticated browser suite failed");
+  await check(
+    "MKD property currency and reservation amount persist unchanged",
+    async () => {
+      const properties = must(
+        await a.db
+          .from("properties")
+          .select("id,currency")
+          .like("name", "Synthetic property %"),
+      );
+      assert.equal(properties.length, 1);
+      assert.equal(properties[0].currency, "MKD");
+      const reservations = must(
+        await a.db
+          .from("reservations")
+          .select("currency,total_price")
+          .eq("property_id", properties[0].id)
+          .eq("source", "direct"),
+      );
+      assert.equal(reservations.length, 1);
+      assert.equal(reservations[0].currency, "MKD");
+      assert.equal(Number(reservations[0].total_price), 1250.5);
+    },
+  );
   console.log(
     `${checks} hosted API checks passed, plus the authenticated browser suite.`,
   );

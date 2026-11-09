@@ -7,7 +7,15 @@
 - Supabase: `ywnnquwaalipxobjvtpa`, `hotel-management-platform`, eu-west-1, PostgreSQL 17.
 - Vercel: `ohd-ev/hotel-management-platform-demo`, Hobby, Next.js, Node 24.
 
-The owner authorized **development/demo use with synthetic data only**. This is not the commercial real-property pilot. No paid services were enabled and no live Airbnb/Booking.com listing was accessed or changed. Vercel labels the stable deployment “production”; that platform label does not change the development-only scope.
+The owner confirmed the hosting eligibility of the evaluation/demo and authorized read-only imports of their property calendars. Automated tests continue to use only synthetic accounts and data. No paid services or outbound listing updates are enabled. Vercel labels the stable deployment “production”; that platform label does not change the evaluation scope.
+
+## Macedonian language and currencies
+
+The top-right language switch offers English and Македонски on both the login page and dashboard. A one-year browser cookie preserves the choice across reloads, navigation and sign-in; server-rendered text and the document language follow the same choice. Calendar/date labels, navigation, forms, status labels, confirmations and application messages are localized. Guest-entered names, property data and platform names are preserved.
+
+Property and direct-reservation forms offer EUR (Euro) and MKD (Macedonian denar). New reservations inherit the selected property's currency. Changing the currency does not convert an existing amount; previously stored other currency codes remain editable without being silently replaced.
+
+Language/currency verification: 53 unit tests passed; seven browser tests passed against the local updated app with the hosted Supabase database, with the setup-only test correctly skipped. Eight API checks passed, including stored MKD currency and an unchanged 1250.50 amount. The browser workflow switched language while a form was open, saved in Macedonian, reloaded, switched back to English and synchronized the synthetic feed twice. All synthetic records were cleaned up. A Macedonian mobile login screenshot was visually reviewed.
 
 ## Setup completed
 
@@ -23,7 +31,7 @@ The owner authorized **development/demo use with synthetic data only**. This is 
 | Check                                    | Result                                                                                                                                                                                          |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | TypeScript / ESLint                      | Passed                                                                                                                                                                                          |
-| Vitest                                   | 49 passed                                                                                                                                                                                       |
+| Vitest                                   | 53 passed                                                                                                                                                                                       |
 | Isolated PostgreSQL suite                | 27 passed, including hardening regression checks                                                                                                                                                |
 | Hosted Supabase public API               | Seven checks passed: login/profile trigger, overlap and adjacency, concurrency, tenant read/write isolation, anonymous isolation, credential/RPC protection, and private feed lifecycle/privacy |
 | Hosted Playwright Chromium               | Six passed, including the authenticated workflow and signed-out redirect; the unconfigured-workspace test was correctly skipped on the configured deployment                                    |

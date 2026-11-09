@@ -1,28 +1,34 @@
 import { configured } from "@/lib/supabase/server";
 import { LoginForm } from "@/components/login-form";
-export default function LoginPage() {
+import { LanguageSwitcher } from "@/components/i18n-provider";
+import { getI18n } from "@/lib/i18n/server";
+export default async function LoginPage() {
+  const { t } = await getI18n();
   return (
     <main className="auth-layout">
+      <div className="auth-language">
+        <LanguageSwitcher />
+      </div>
       <section className="auth-story">
         <div className="wordmark">
           <span className="brand-mark">S</span>staydesk
           <span className="wordmark-dot">.</span>
         </div>
         <div>
-          <p className="eyebrow">LESS ADMIN. MORE HOSPITALITY.</p>
+          <p className="eyebrow">{t("LESS ADMIN. MORE HOSPITALITY.")}</p>
           <h1>
-            Every stay.
-            <br />
-            One clear view.
+            {" "}
+            {t("Every stay.")} <br /> {t("One clear view.")}{" "}
           </h1>
           <p>
-            A thoughtful workspace for independent hosts.
-            <br />
-            Bring your rooms, reservations, and calendars together.
+            {" "}
+            {t("A thoughtful workspace for independent hosts.")} <br />{" "}
+            {t("Bring your rooms, reservations, and calendars together.")}{" "}
           </p>
         </div>
         <span className="auth-caption">
-          Built for the places people love to stay.
+          {" "}
+          {t("Built for the places people love to stay.")}{" "}
         </span>
       </section>
       <section className="auth-panel">

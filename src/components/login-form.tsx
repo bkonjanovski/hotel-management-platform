@@ -2,7 +2,9 @@
 import { useActionState, useState } from "react";
 import { authenticate } from "@/app/actions";
 import { Button } from "./ui/button";
+import { useI18n } from "./i18n-provider";
 export function LoginForm({ configured }: { configured: boolean }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [state, action, pending] = useActionState(authenticate, {
     ok: false,
@@ -10,25 +12,30 @@ export function LoginForm({ configured }: { configured: boolean }) {
   });
   return (
     <div className="login-card">
-      <p className="eyebrow">YOUR HOSPITALITY WORKSPACE</p>
+      <p className="eyebrow">{t("YOUR HOSPITALITY WORKSPACE")}</p>
       <h2>
-        {mode === "login" ? "Welcome back." : "Make room for better days."}
+        {mode === "login"
+          ? t("Welcome back.")
+          : t("Make room for better days.")}
       </h2>
       <p className="muted">
         {mode === "login"
-          ? "Sign in to see what’s happening at your property."
-          : "Create your account and set up your first property."}
+          ? t("Sign in to see what’s happening at your property.")
+          : t("Create your account and set up your first property.")}
       </p>
       {!configured && (
         <div className="notice">
-          Supabase needs to be configured before authentication is available.
-          Follow the README setup instructions.
+          {" "}
+          {t(
+            "Supabase needs to be configured before authentication is available. Follow the README setup instructions.",
+          )}{" "}
         </div>
       )}
       <form action={action}>
         <input type="hidden" name="mode" value={mode} />
         <label>
-          Email address
+          {" "}
+          {t("Email address")}{" "}
           <input
             type="email"
             autoComplete="email"
@@ -38,7 +45,8 @@ export function LoginForm({ configured }: { configured: boolean }) {
           />
         </label>
         <label>
-          Password
+          {" "}
+          {t("Password")}{" "}
           <input
             type="password"
             autoComplete={
@@ -51,26 +59,30 @@ export function LoginForm({ configured }: { configured: boolean }) {
         </label>
         {state.message && (
           <p role="status" className={state.ok ? "success" : "form-error"}>
-            {state.message}
+            {t(state.message)}
           </p>
         )}
         <Button disabled={pending || !configured} type="submit">
           {pending
-            ? "Please wait…"
+            ? t("Please wait…")
             : mode === "login"
-              ? "Sign in →"
-              : "Create account →"}
+              ? t("Sign in →")
+              : t("Create account →")}
         </Button>
       </form>
       <p className="auth-switch">
-        {mode === "login" ? "New to Staydesk?" : "Already have an account?"}{" "}
+        {mode === "login"
+          ? t("New to Staydesk?")
+          : t("Already have an account?")}{" "}
         <button onClick={() => setMode(mode === "login" ? "signup" : "login")}>
-          {mode === "login" ? "Create an account" : "Sign in"}
+          {mode === "login" ? t("Create an account") : t("Sign in")}
         </button>
       </p>
       <p className="fine-print">
-        Calendar integrations are read-only. Your live listings stay under your
-        control.
+        {" "}
+        {t(
+          "Calendar integrations are read-only. Your live listings stay under your control.",
+        )}{" "}
       </p>
     </div>
   );

@@ -7,7 +7,7 @@
 - A portable Node LTS runtime is available in ignored `.tools`; add its directory to the terminal PATH if Node/npm are not installed system-wide.
 - Supabase and Vercel CLI sessions are authenticated. Supabase project `ywnnquwaalipxobjvtpa` was created by the owner and its initial SQL was applied manually, then verified and recorded in migration history. The second additive security migration is applied too.
 - Development demo: https://hotel-management-platform-demo.vercel.app on `ohd-ev/hotel-management-platform-demo`, Node 24. GitHub repository access is connected. No paid services are enabled.
-- The owner authorized synthetic development/demo use only. Real guest data and live listing connections are outside this deployment's approved scope.
+- The owner confirmed evaluation/demo hosting eligibility and authorized read-only calendar imports for the real property. Automated verification uses synthetic identities only, and outbound listing updates remain disabled.
 
 ## Secure account access
 

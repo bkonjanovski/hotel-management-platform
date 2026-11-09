@@ -1,4 +1,67 @@
 @import "tailwindcss";
+.language-switch {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  flex-shrink: 0;
+  color: #52665c;
+  background: white;
+  border: 1px solid #dfe5e4;
+  border-radius: 7px;
+  padding: 0 8px;
+}
+.language-switch select {
+  border: 0;
+  font-size: 12px;
+  padding: 8px 3px;
+  max-width: 145px;
+}
+.topbar > .topbar-right {
+  margin-left: auto;
+  margin-right: 18px;
+}
+.auth-language {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  z-index: 25;
+}
+html[lang="mk"] .sidebar nav a {
+  font-size: 11px;
+  line-height: 1.5;
+}
+html[lang="mk"] .page-heading h1 {
+  font-size: 28px;
+}
+@media (max-width: 800px) {
+  .topbar {
+    gap: 10px;
+  }
+  .topbar > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .language-switch select {
+    font-size: 11px;
+    max-width: 125px;
+  }
+  .auth-language {
+    right: 14px;
+    top: 17px;
+  }
+  .auth-panel {
+    padding-top: 45px;
+  }
+  .auth-story > .wordmark {
+    font-size: 22px;
+  }
+  html[lang="mk"] .page-heading h1 {
+    font-size: 23px;
+  }
+}
 @theme inline {
   --font-sans: "Segoe UI", Arial, sans-serif;
   --color-primary: #246b55;

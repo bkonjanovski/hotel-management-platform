@@ -23,7 +23,7 @@ function failure(error: unknown): ActionResult {
   if (error instanceof z.ZodError)
     return {
       ok: false,
-      message: error.issues.map((i) => i.message).join(". "),
+      message: error.issues.map((i) => i.message).join("\n"),
     };
   return {
     ok: false,

@@ -25,6 +25,9 @@ test("authenticated property, unit, reservation, and connection workflow", async
   await page.getByRole("button", { name: "Add property", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Property name").fill(property);
+  await dialog
+    .getByRole("combobox", { name: "Currency", exact: true })
+    .selectOption("MKD");
   await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog).not.toBeVisible();
   const panel = page.locator(".property-panel").filter({
@@ -46,8 +49,31 @@ test("authenticated property, unit, reservation, and connection workflow", async
   await dialog.getByLabel("Guest name").fill("Synthetic Guest");
   await dialog.getByLabel("Check-in", { exact: true }).fill("2027-06-10");
   await dialog.getByLabel("Check-out", { exact: true }).fill("2027-06-13");
-  await dialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    dialog.getByRole("combobox", { name: "Currency", exact: true }),
+  ).toHaveValue("MKD");
+  await dialog.getByLabel("Total price (optional)").fill("1250.50");
+  await page
+    .getByRole("combobox", { name: "Language / Јазик" })
+    .selectOption("mk");
+  await expect(
+    dialog.getByRole("heading", { name: "Податоци за резервацијата" }),
+  ).toBeVisible();
+  await expect(dialog.getByLabel("Име на гостинот")).toHaveValue(
+    "Synthetic Guest",
+  );
+  await expect(
+    dialog.getByRole("combobox", { name: "Валута", exact: true }),
+  ).toHaveValue("MKD");
+  await dialog.getByRole("button", { name: "Зачувај ги измените" }).click();
   await expect(dialog).not.toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Календар на резервации", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Language / Јазик" })
+    .selectOption("en");
   await page
     .getByRole("link", { name: "Reservation calendar", exact: true })
     .click();
@@ -83,7 +109,7 @@ test("authenticated property, unit, reservation, and connection workflow", async
   if (process.env.E2E_CALENDAR_URL) {
     const card = page.locator(".connection-card").filter({ hasText: unit });
     await card.getByRole("button", { name: "Sync now" }).click();
-    await expect(card.getByText("success", { exact: true })).toBeVisible({
+    await expect(card.getByText("Success", { exact: true })).toBeVisible({
       timeout: 30000,
     });
     await expect(card.getByRole("status")).toContainText(

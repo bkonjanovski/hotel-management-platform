@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { WorkspaceLink as Link } from "./workspace-navigation";
 import { useRef } from "react";
 import {
   Building2,

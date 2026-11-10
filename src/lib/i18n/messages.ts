@@ -1,4 +1,7 @@
 export const macedonian: Record<string, string> = {
+  "Refreshing workspace…": "Се ажурира работниот простор…",
+  "Showing last loaded data. Check your connection to refresh.":
+    "Се прикажуваат последно вчитаните податоци. Проверете ја врската за да ги ажурирате.",
   "Install app": "Инсталирај апликација",
   "Install Staydesk": "Инсталирај Staydesk",
   "Keep your workspace on your home screen and open it like an app.":

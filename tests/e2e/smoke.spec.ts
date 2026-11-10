@@ -1,4 +1,12 @@
 import { test, expect } from "@playwright/test";
+test("workspace refresh endpoint denies anonymous access", async ({
+  request,
+}) => {
+  test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL, "Requires configured auth");
+  const response = await request.get("/api/workspace");
+  expect(response.status()).toBe(401);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+});
 test("configured workspace redirects signed-out visitors to login", async ({
   page,
 }) => {

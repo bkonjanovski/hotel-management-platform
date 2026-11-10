@@ -2,6 +2,11 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { configured, supabase } from "@/lib/supabase/server";
 import type { Workspace } from "@/types/domain";
+export class AuthenticationError extends Error {
+  constructor() {
+    super("Your session has expired. Sign in again to continue.");
+  }
+}
 export async function requireUser(redirectIfMissing = false) {
   const db = await supabase();
   const {
@@ -9,13 +14,15 @@ export async function requireUser(redirectIfMissing = false) {
   } = await db.auth.getUser();
   if (!user) {
     if (redirectIfMissing) redirect("/login");
-    throw new Error("Your session has expired. Sign in again to continue.");
+    throw new AuthenticationError();
   }
   return { db, user };
 }
-export async function workspace(): Promise<Workspace | null> {
+export async function workspace(
+  redirectIfMissing = true,
+): Promise<Workspace | null> {
   if (!configured()) return null;
-  const { db, user } = await requireUser(true);
+  const { db, user } = await requireUser(redirectIfMissing);
   const results = await Promise.all([
     db
       .from("properties")
@@ -54,6 +61,7 @@ export async function workspace(): Promise<Workspace | null> {
       "Could not load your workspace. Check the database migration and connection.",
     );
   return {
+    loadedAt: Date.now(),
     properties: results[0].data ?? [],
     units: results[1].data ?? [],
     reservations: results[2].data ?? [],

@@ -1,5 +1,9 @@
 "use client";
-import Link from "next/link";
+import {
+  WorkspaceLink as Link,
+  WorkspaceNavigationProvider,
+  useWorkspaceNavigation,
+} from "./workspace-navigation";
 import { InstallButton, usePwa } from "./pwa-provider";
 import { MobileNavigation } from "./mobile-navigation";
 import { useI18n, LanguageSwitcher } from "./i18n-provider";
@@ -184,10 +188,44 @@ function Empty({
 
 export function WorkspaceApp({
   data,
-  page,
+  page: initialPage,
 }: {
   data: Workspace;
   page: string;
+}) {
+  const {
+    page,
+    navigate,
+    refreshing,
+    refreshError,
+    retry,
+    data: snapshot,
+  } = useWorkspaceNavigation(data, initialPage);
+  return (
+    <WorkspaceNavigationProvider value={navigate}>
+      <WorkspaceView
+        data={snapshot}
+        page={page}
+        refreshing={refreshing}
+        refreshError={refreshError}
+        retry={retry}
+      />
+    </WorkspaceNavigationProvider>
+  );
+}
+
+function WorkspaceView({
+  data,
+  page,
+  refreshing,
+  refreshError,
+  retry,
+}: {
+  data: Workspace;
+  page: string;
+  refreshing: boolean;
+  refreshError: boolean;
+  retry: () => void;
 }) {
   const { t, locale } = useI18n();
   const dateLocale = locale === "mk" ? mk : enGB;
@@ -662,7 +700,7 @@ export function WorkspaceApp({
     ],
   };
   return (
-    <div className="app-shell">
+    <div className="app-shell" aria-busy={refreshing}>
       <aside className="sidebar">
         <Link href="/" className="wordmark">
           <span className="brand-mark">S</span>staydesk
@@ -757,6 +795,18 @@ export function WorkspaceApp({
           <LanguageSwitcher />
         </header>
         <main className="main-content">
+          {refreshError && (
+            <div className="notice" role="status">
+              <span>
+                {t(
+                  "Showing last loaded data. Check your connection to refresh.",
+                )}
+              </span>
+              <Button variant="outline" size="sm" onClick={retry}>
+                {t("Try again")}
+              </Button>
+            </div>
+          )}
           <div className="page-heading">
             <div>
               <p className="eyebrow">
@@ -1479,6 +1529,11 @@ export function WorkspaceApp({
         </main>
       </div>
       <MobileNavigation page={page} />
+      {refreshing && (
+        <span className="sr-only" role="status">
+          {t("Refreshing workspace…")}
+        </span>
+      )}
       <dialog
         ref={dialog}
         className="modal"

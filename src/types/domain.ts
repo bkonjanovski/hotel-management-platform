@@ -66,6 +66,7 @@ export type Conflict = {
   kind: string;
 };
 export type Workspace = {
+  loadedAt?: number;
   properties: Property[];
   units: Unit[];
   reservations: Reservation[];

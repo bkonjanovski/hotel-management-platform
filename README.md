@@ -8,6 +8,7 @@ A reservation workspace for independent accommodation operators. Built with Next
 
 - Installable PWA with Android/maskable and Apple home-screen icons, an install button with iPhone guidance, and user-controlled update reloads.
 - Touch-first phone/tablet layout: bottom navigation, reservation cards, large controls, safe-area spacing, scrollable calendar and bottom-sheet forms.
+- Immediate workspace tab changes with preserved calendar/search state and browser back/forward support. After 30 seconds, navigation, focus or reconnection can refresh authorized data in the background; saves still use server validation. Private workspace responses are never cached for offline use.
 - English / Macedonian interface switch in the top-right corner, remembered by this browser; localized calendar dates and messages.
 - EUR and MKD currency choices for properties and direct reservations. New reservations inherit the selected property's currency; amounts are never automatically converted.
 - Account signup, email confirmation callback, login/logout, protected workspace.

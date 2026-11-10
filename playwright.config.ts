@@ -23,7 +23,12 @@ export default defineConfig({
     { name: "chromium", use: { browserName: "chromium" } },
     {
       name: "mobile-webkit",
-      testMatch: ["**/mobile.spec.ts", "**/language.spec.ts", "**/pwa.spec.ts"],
+      testMatch: [
+        "**/mobile.spec.ts",
+        "**/navigation.spec.ts",
+        "**/language.spec.ts",
+        "**/pwa.spec.ts",
+      ],
       use: {
         browserName: "webkit",
         viewport: { width: 390, height: 844 },
